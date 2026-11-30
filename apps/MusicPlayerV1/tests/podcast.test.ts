@@ -60,7 +60,9 @@ test('a long browser tab is taken for a show, a long song from a music app is no
   expect(isSpoken(state({ uri: 'system:sidra:1', ...video }), null, 'auto')).toBe(false);
   const safari: SourceApp = { bundle: 'com.apple.mobilesafari', name: 'Safari', source: 'iap2' };
   expect(isSpoken(state({ persistentId: 'iap2:track:9', ...video }), safari, 'auto')).toBe(true);
-  const shortTab = state({ uri: 'system:firefox.instance_1_91:1', ...video, durationMs: 1_100_000 });
+  const shortTab = state({ uri: 'system:firefox.instance_1_91:1', ...video, durationMs: 800_000 });
+  const overFifteen = state({ uri: 'system:firefox.instance_1_91:1', ...video, durationMs: 960_000 });
+  expect(isSpoken(overFifteen, null, 'auto')).toBe(true);
   expect(isSpoken(shortTab, null, 'auto')).toBe(false);
 });
 

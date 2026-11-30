@@ -32,7 +32,7 @@ const BROWSER = new RegExp(
   ].join('|'),
   'i',
 );
-export const LONG_TAB_MS = 20 * 60_000;
+export const LONG_TAB_MS = 15 * 60_000;
 
 // the text before the first colon, iap2, spotify or system, which tells one source's items from another's
 export function sourceOf(id: string | null | undefined) {
