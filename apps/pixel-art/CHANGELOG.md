@@ -1,5 +1,9 @@
 # O-Pixel Art
 
+## 0.1.6
+
+The scene gallery rises in and slides away when it closes, fades at its edges, and the drawing buttons answer a full fingertip. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.1.5
 
 Bigger icon: the ring and its glyph now fill the tile.

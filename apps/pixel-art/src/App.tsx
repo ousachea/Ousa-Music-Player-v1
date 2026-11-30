@@ -5,6 +5,7 @@ import { daemonUrl } from './daemon';
 import { EMPTY, PALETTE, cellIndex, drawingScene, paint, setCell, useDrawings, type Drawing } from './drawings';
 import { COLS, ROWS, Wall, blank, cellAt } from './led';
 import { SCENES, type Scene } from './scenes';
+import { Overlay } from './overlay';
 
 type Prefs = { speed: number; bloom: number; cycleMin: number };
 
@@ -86,7 +87,7 @@ function Pill({ label, onClick, children, active }: { label: string; onClick: ()
     <button
       aria-label={label}
       onClick={onClick}
-      className={`flex h-12 min-w-12 items-center justify-center rounded-full px-4 font-mono text-row tracking-[0.12em] uppercase ring-1 backdrop-blur-md transition active:scale-95 ${
+      className={`flex h-12 min-w-12 items-center justify-center rounded-full px-4 font-mono text-row tracking-[0.12em] uppercase ring-1 backdrop-blur-md transition active:scale-[0.97] ${
         active ? 'bg-white text-black ring-white' : 'bg-black/60 text-near ring-white/15'
       }`}>
       {children}
@@ -313,7 +314,7 @@ export default function App() {
           <div className="mt-auto flex flex-col gap-2">
             <button
               onClick={() => setDraft(d => (d ? { ...d, cells: EMPTY } : d))}
-              className="h-10 rounded-xl bg-white/8 text-row text-near transition active:scale-95">
+              className="hit h-10 rounded-xl bg-white/8 text-row text-near transition active:scale-[0.97]">
               Clear
             </button>
             {drawings.some(d => d.id === draft.id) && (
@@ -323,11 +324,11 @@ export default function App() {
                   setDraft(null);
                   pick('fire');
                 }}
-                className="h-10 rounded-xl bg-white/8 text-row text-[#ff7070] transition active:scale-95">
+                className="h-10 rounded-xl bg-white/8 text-row text-[#ff7070] transition active:scale-[0.97]">
                 Delete
               </button>
             )}
-            <button onClick={finishDrawing} className="h-10 rounded-xl bg-white text-row font-semibold text-black transition active:scale-95">
+            <button onClick={finishDrawing} className="hit h-10 rounded-xl bg-white text-row font-semibold text-black transition active:scale-[0.97]">
               Done
             </button>
           </div>
@@ -368,13 +369,14 @@ export default function App() {
         </div>
       )}
 
-      {gallery && !draft && (
+      <Overlay open={gallery && !draft} className="z-10">
+        {() => (
         <div className="absolute inset-0 z-10 flex flex-col bg-black/92 px-6 pt-5 pb-4 backdrop-blur-sm">
           <div className="flex items-baseline justify-between">
             <span className="font-mono text-hint tracking-[0.25em] text-dim uppercase">Scenes</span>
             <span className="text-hint text-dim">the button under the wheel closes this</span>
           </div>
-          <div data-gallery className="mt-3 grid min-h-0 flex-1 grid-cols-4 content-start gap-3 overflow-y-auto [scrollbar-width:none]">
+          <div data-gallery className="edge-fade mt-3 grid min-h-0 flex-1 grid-cols-4 content-start gap-3 overflow-y-auto [scrollbar-width:none]">
             {scenes.map(s => (
               <button
                 key={s.id}
@@ -382,7 +384,7 @@ export default function App() {
                   pick(s.id);
                   setGallery(false);
                 }}
-                className={`overflow-hidden rounded-xl text-left ring-2 transition active:scale-95 ${s.id === scene.id ? 'ring-white' : 'ring-transparent'}`}>
+                className={`overflow-hidden rounded-xl text-left ring-2 transition active:scale-[0.97] ${s.id === scene.id ? 'ring-white' : 'ring-transparent'}`}>
                 <div className="aspect-[32/19] bg-black">
                   <Preview scene={s} />
                 </div>
@@ -395,12 +397,13 @@ export default function App() {
                 setGallery(false);
                 setDraft({ id: `d-${Date.now().toString(36)}`, cells: EMPTY });
               }}
-              className="grid aspect-[32/24] place-items-center rounded-xl border-2 border-dashed border-white/20 font-mono text-hint tracking-[0.15em] text-dim uppercase transition active:scale-95">
+              className="grid aspect-[32/24] place-items-center rounded-xl border-2 border-dashed border-white/20 font-mono text-hint tracking-[0.15em] text-dim uppercase transition active:scale-[0.97]">
               + New drawing
             </button>
           </div>
         </div>
-      )}
+        )}
+      </Overlay>
     </div>
   );
 }
