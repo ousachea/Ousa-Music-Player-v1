@@ -13,6 +13,7 @@ import {
   type Quote,
 } from './quotes';
 import { CUSTOM_DOC_KEY, loadCustom, loadFavourites, saveFavourites } from './store';
+import { Overlay } from './overlay';
 
 const DEFAULT_INTERVAL_S = 30;
 const MIN_INTERVAL_S = 5;
@@ -240,7 +241,8 @@ export default function App() {
         />
       </div>
 
-      {panel && (
+      <Overlay open={panel} className="z-10">
+        {() => (
         <Panel
           categories={categories}
           intervalS={intervalS}
@@ -263,7 +265,8 @@ export default function App() {
           onFavouritesOnly={next => setOverride('favouritesOnly', String(next))}
           onPaused={setPaused}
         />
-      )}
+        )}
+      </Overlay>
     </div>
   );
 }
@@ -314,7 +317,7 @@ function Panel({
               key={c}
               aria-pressed={on}
               onClick={() => onCategory(c)}
-              className={`rounded-full px-3 py-1.5 text-hint font-medium transition active:scale-95 ${
+              className={`rounded-full px-3 py-1.5 text-hint font-medium transition active:scale-[0.97] ${
                 on ? 'bg-off-white text-screen' : 'bg-white/8 text-dim'
               }`}>
               {c === 'all' ? 'All' : c === 'favourites' ? `Favourites (${favouriteCount})` : CATEGORY_LABEL[c]}
@@ -375,7 +378,7 @@ function Step({ label, onClick, children }: { label: string; onClick: () => void
     <button
       aria-label={label}
       onClick={onClick}
-      className="grid h-10 w-10 place-items-center rounded-full text-title text-near ring-1 ring-white/15 transition active:scale-90 active:bg-white/15">
+      className="hit grid h-10 w-10 place-items-center rounded-full text-title text-near ring-1 ring-white/15 transition active:scale-90 active:bg-white/15">
       {children}
     </button>
   );
@@ -539,7 +542,7 @@ const Pager = memo(function Pager({
       <button
         aria-label="previous"
         onClick={onPrev}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/8 text-near transition active:scale-90 active:bg-white/16">
+        className="hit grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/8 text-near transition active:scale-90 active:bg-white/16">
         <Chevron className="h-4.5 w-4.5 rotate-180" />
       </button>
 
@@ -555,7 +558,7 @@ const Pager = memo(function Pager({
               aria-current={page === index ? 'true' : undefined}
               onClick={() => onPick(page)}
               style={page === index ? { backgroundColor: colour, color: '#0a0c0e' } : undefined}
-              className={`min-w-8 rounded-full px-2 py-1 font-mono text-hint tabular-nums transition active:scale-90 ${
+              className={`hit min-w-8 rounded-full px-2 py-1 font-mono text-hint tabular-nums transition active:scale-90 ${
                 page === index ? 'font-semibold' : 'text-soft'
               }`}>
               {page + 1}
@@ -567,7 +570,7 @@ const Pager = memo(function Pager({
       <button
         aria-label="next"
         onClick={onNext}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/8 text-near transition active:scale-90 active:bg-white/16">
+        className="hit grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/8 text-near transition active:scale-90 active:bg-white/16">
         <Chevron className="h-4.5 w-4.5" />
       </button>
     </div>
