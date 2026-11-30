@@ -1,5 +1,9 @@
 # O-Gold Tracker
 
+## 0.3.7
+
+The settings panel and Add purchase rise in and slide away when they close instead of vanishing, and the small buttons answer a full fingertip. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.3.6
 
 Bigger icon: the ring and its glyph now fill the tile.

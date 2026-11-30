@@ -45,6 +45,7 @@ import {
   type PurityKey,
   type Unit,
 } from './units';
+import { Overlay } from './overlay';
 
 type View = 'spot' | 'convert' | 'ledger' | 'reference';
 
@@ -340,7 +341,8 @@ export default function App() {
         ))}
       </nav>
 
-      {adding && (
+      <Overlay open={adding} className="z-20">
+        {() => (
         <AddPurchase
           gramPrice={gramPrice}
           baseUnit={baseUnit}
@@ -352,9 +354,11 @@ export default function App() {
             setView('ledger');
           }}
         />
-      )}
+        )}
+      </Overlay>
 
-      {panel && (
+      <Overlay open={panel} className="z-10">
+        {() => (
         <Panel
           endpoint={endpoint}
           apiKey={apiKey}
@@ -373,7 +377,8 @@ export default function App() {
             setObservations([]);
           }}
         />
-      )}
+        )}
+      </Overlay>
     </div>
   );
 }
@@ -486,7 +491,7 @@ function Spot({
             <span className="block font-mono text-eyebrow tracking-[0.2em] text-gold-deep uppercase">
               {refreshing ? 'Asking the provider' : 'Press the wheel'}
             </span>
-            <span className="block text-body text-gold">{refreshing ? 'Checking now...' : 'Check the price again'}</span>
+            <span className="block text-body text-gold">{refreshing ? 'Checking now…' : 'Check the price again'}</span>
           </span>
           <span className={`font-mono text-title text-gold ${refreshing ? 'animate-spin' : ''}`}>⟳</span>
         </button>
@@ -908,7 +913,7 @@ function AddPurchase({
               <button
                 key={s}
                 onClick={() => setPaid(p => Math.max(0, p + s))}
-                className="rounded-full bg-white/8 px-2.5 py-1.5 font-mono text-hint text-near transition active:scale-95 active:bg-white/16">
+                className="rounded-full bg-white/8 px-2.5 py-1.5 font-mono text-hint text-near transition active:scale-[0.97] active:bg-white/16">
                 {s > 0 ? `+${s}` : s}
               </button>
             ))}
@@ -946,12 +951,12 @@ function AddPurchase({
       <div className="mt-auto flex items-center gap-3">
         <button
           onClick={() => onSave({ id: newId(), amount, unit, paid, at })}
-          className="rounded-full bg-gold px-5 py-2 text-body font-medium text-screen transition active:scale-95">
+          className="rounded-full bg-gold px-5 py-2 text-body font-medium text-screen transition active:scale-[0.97]">
           Save purchase
         </button>
         <button
           onClick={onCancel}
-          className="rounded-full bg-white/8 px-5 py-2 text-body text-near transition active:scale-95">
+          className="rounded-full bg-white/8 px-5 py-2 text-body text-near transition active:scale-[0.97]">
           Cancel
         </button>
         <span className="ml-auto font-mono text-eyebrow text-dim">
@@ -1048,7 +1053,7 @@ function Panel({
       <div className="mt-2.5 flex items-center gap-3">
         <button
           onClick={onClear}
-          className="rounded-full bg-white/8 px-4 py-1.5 font-mono text-hint text-near transition active:scale-95">
+          className="rounded-full bg-white/8 px-4 py-1.5 font-mono text-hint text-near transition active:scale-[0.97]">
           Clear {observations} observation{observations === 1 ? '' : 's'}
         </button>
         <span className="font-mono text-eyebrow text-dim">
@@ -1091,7 +1096,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       aria-pressed={on}
       onClick={onClick}
-      className={`rounded-full px-3 py-1.5 text-hint font-medium transition active:scale-95 ${
+      className={`rounded-full px-3 py-1.5 text-hint font-medium transition active:scale-[0.97] ${
         on ? 'bg-gold text-screen' : 'bg-white/8 text-dim'
       }`}>
       {children}
@@ -1114,7 +1119,7 @@ function Step({
     <button
       aria-label={label}
       onClick={onClick}
-      className={`grid place-items-center rounded-full text-near ring-1 ring-white/15 transition active:scale-90 active:bg-white/15 ${
+      className={`hit grid place-items-center rounded-full text-near ring-1 ring-white/15 transition active:scale-90 active:bg-white/15 ${
         small ? 'h-7 w-7 text-hint' : 'h-10 w-10 text-title'
       }`}>
       {children}
