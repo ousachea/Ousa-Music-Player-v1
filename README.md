@@ -490,7 +490,7 @@ machines around you, one at a time, on the Car Thing.
   gets battery and storage in their place. **Home style** draws them as cards with bars; as rings, a
   gradient arc round each figure that eases to every new reading; or as widgets, tiles in their own
   colours with a soft light drifting slowly across each, network wide along the bottom and the disk
-  as a row of slats. Swipe or turn the wheel for more widgets: the weather with an animated sky,
+  as a row of slats. Swipe (the page follows your finger) or turn the wheel for more widgets: the weather with an animated sky,
   Claude Code's plan limits (the session and the week, used, left and when each resets, as its
   /usage shows them) with today and this week from its logs on the computer,
   a clock (digital, LED or analog), a calendar (month, week or day), what the phone is playing with
@@ -695,7 +695,7 @@ and allow its extension; the Car Thing can only run what the Mac lists for it.
 ![O-Deck Apps page](apps/deck/screenshots/01-apps.jpg)
 
 - **Controls**: the song playing with its cover, transport and the Mac's volume (drag it or turn the wheel), beside
-  two swipeable pages of nine: mute mic, Bluetooth (with what is connected; a tap opens its settings), mute sound,
+  two pages of nine that slide with your finger: mute mic, Bluetooth (with what is connected; a tap opens its settings), mute sound,
   screenshot, lock screen, Mission Control, keep awake, dark mode, show desktop, Wi-Fi (with its IP), battery,
   Focus, screen saver, quit app, brightness, empty Trash and sleep; the ones that switch something light up while
   on. Focus runs a shortcut called "Toggle Focus", since macOS has no command for it; dark mode, show desktop, quit

@@ -1,5 +1,9 @@
 # O-Deck
 
+## 0.1.3
+
+Swiping between control pages moves them with your finger, with a little resistance past the first and last page. The shortcut and clipboard lists fade at their edges, and the small search, clear and remove buttons answer a full fingertip. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.1.2
 
 - Installs on Car Things running bridgething 0.13.1, which it works with, instead of asking for 0.14.0

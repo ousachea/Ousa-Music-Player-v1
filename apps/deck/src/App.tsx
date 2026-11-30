@@ -289,7 +289,7 @@ function ControlTile({
                 key={step}
                 role="button"
                 onClick={() => onStep(step)}
-                className="grid h-9 flex-1 place-items-center rounded-xl bg-white/10 text-white transition active:scale-90 active:bg-white/20">
+                className="hit grid h-9 flex-1 place-items-center rounded-xl bg-white/10 text-white transition active:scale-90 active:bg-white/20">
                 <Svg className="h-4 w-4">{GLYPH[step === 'bright-up' ? 'plus' : 'minus']}</Svg>
               </span>
             ))}
@@ -606,6 +606,8 @@ export default function App() {
   const sheetList = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState(false);
   const swipe = useRef<number | null>(null);
+  // the row of pages, so a swipe can carry it with the finger before the page turns
+  const pagesEl = useRef<HTMLDivElement>(null);
   const [art, setArt] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
 
@@ -886,13 +888,13 @@ export default function App() {
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
       <button
         onClick={() => setTyping(true)}
-        className={`flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 text-left text-[0.8rem] backdrop-blur-md transition ${typing ? 'border-accent bg-black/50' : 'border-white/10 bg-black/35'}`}>
+        className={`hit flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 text-left text-[0.8rem] backdrop-blur-md transition ${typing ? 'border-accent bg-black/50' : 'border-white/10 bg-black/35'}`}>
         <Svg className="h-4 w-4 shrink-0 text-dim">{GLYPH.search}</Svg>
         <span className={`truncate ${query ? 'text-white' : 'text-dim'}`}>{query || (sorts ? 'Search apps' : 'Search shortcuts')}</span>
         {typing && <span className="h-4 w-px animate-pulse bg-accent" />}
       </button>
       {query && (
-        <button onClick={() => setQuery('')} className="h-8 shrink-0 rounded-full bg-white/8 px-2.5 text-[0.75rem] text-soft">
+        <button onClick={() => setQuery('')} className="hit h-8 shrink-0 rounded-full bg-white/8 px-2.5 text-[0.75rem] text-soft">
           Clear
         </button>
       )}
@@ -982,14 +984,32 @@ export default function App() {
               // room round the pages for a tapped tile's ring of light, which the clipping would otherwise cut
               className="-m-4 min-h-0 flex-1 touch-pan-y overflow-hidden p-4"
               onPointerDown={e => (swipe.current = e.clientX)}
+              onPointerMove={e => {
+                const el = pagesEl.current;
+                if (swipe.current === null || !el) return;
+                const dx = e.clientX - swipe.current;
+                // past the first or last page there is nowhere to go, so it pulls against a rubber band
+                const edge = (dx > 0 && ctlPage === 0) || (dx < 0 && ctlPage === controlPages.length - 1);
+                el.style.transition = 'none';
+                el.style.translate = Math.abs(dx) < 8 ? '' : `${edge ? dx * 0.3 : dx}px 0`;
+              }}
+              onPointerCancel={() => {
+                swipe.current = null;
+                pagesEl.current?.style.removeProperty('translate');
+              }}
               onPointerUp={e => {
                 if (swipe.current === null) return;
                 const dx = e.clientX - swipe.current;
                 swipe.current = null;
+                // the release eases from under the finger to the page, rather than jumping back first
+                if (pagesEl.current) {
+                  pagesEl.current.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), translate 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+                  pagesEl.current.style.translate = '';
+                }
                 if (dx < -SWIPE_PX) setCtlPage(p => Math.min(controlPages.length - 1, p + 1));
                 else if (dx > SWIPE_PX) setCtlPage(p => Math.max(0, p - 1));
               }}>
-              <div className="flex h-full gap-8 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(calc(${-ctlPage} * (100% + 32px)))` }}>
+              <div ref={pagesEl} className="flex h-full gap-8 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ transform: `translateX(calc(${-ctlPage} * (100% + 32px)))` }}>
                 {controlPages.map((pageTiles, i) => (
                   <div key={i} className="grid h-full w-full shrink-0 grid-cols-3 grid-rows-3 gap-2.5">
                     {pageTiles.map(a => tile(a))}
@@ -1051,7 +1071,7 @@ export default function App() {
               return (
                 <div className="flex min-h-0 flex-1 flex-col gap-2.5">
                   <div className="flex shrink-0 items-center gap-2.5">
-                    <button onClick={() => setShortcutsOf(null)} className="flex items-center gap-1.5 rounded-full bg-white/10 py-1.5 pr-3.5 pl-2.5 text-[0.8rem] font-semibold transition active:scale-95">
+                    <button onClick={() => setShortcutsOf(null)} className="flex items-center gap-1.5 rounded-full bg-white/10 py-1.5 pr-3.5 pl-2.5 text-[0.8rem] font-semibold transition active:scale-[0.97]">
                       <Svg className="h-4 w-4">
                         <path d="M15 5l-7 7 7 7" />
                       </Svg>
@@ -1079,7 +1099,7 @@ export default function App() {
                       </div>
                       {/* a card per menu, like a cheat sheet: its name, then each shortcut as a row with its keys, the cards
                           flowing in three columns so short and long menus pack together; one menu chosen fills the width */}
-                      <div ref={list} className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
+                      <div ref={list} className="edge-fade min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
                         <div className={keyMenu ? '' : 'columns-3 gap-2.5'}>
                           {groups.map(([menu, items]) => (
                             <div key={menu} className="mb-2.5 break-inside-avoid rounded-2xl border border-white/8 bg-white/5 p-1.5">
@@ -1128,10 +1148,10 @@ export default function App() {
               <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-center gap-2">
                 <button
                   onClick={quitAll}
-                  className={`rounded-full px-4 py-1.5 text-[0.8rem] font-semibold transition active:scale-95 ${quitAllArmed ? 'bg-err text-white' : 'bg-err-soft text-err'}`}>
+                  className={`rounded-full px-4 py-1.5 text-[0.8rem] font-semibold transition active:scale-[0.97] ${quitAllArmed ? 'bg-err text-white' : 'bg-err-soft text-err'}`}>
                   {quitAllArmed ? `Tap again to quit ${running.filter(quittable).length} apps` : 'Quit all'}
                 </button>
-                <button onClick={() => setWiggle(false)} className="rounded-full bg-white px-4 py-1.5 text-[0.8rem] font-semibold text-screen transition active:scale-95">
+                <button onClick={() => setWiggle(false)} className="rounded-full bg-white px-4 py-1.5 text-[0.8rem] font-semibold text-screen transition active:scale-[0.97]">
                   Done
                 </button>
               </div>
@@ -1139,7 +1159,7 @@ export default function App() {
             {/* every app open on the mac, the one in front in the middle, centred both ways; a tap brings it forward
                 and opens its shortcuts. the inner block centres itself with auto margins, which give way once it
                 outgrows the page, so a long list scrolls from its top */}
-            <div ref={sheetList} className="absolute inset-0 flex flex-col overflow-y-auto [scrollbar-width:none]">
+            <div ref={sheetList} className="edge-fade absolute inset-0 flex flex-col overflow-y-auto [scrollbar-width:none]">
               <div className="my-auto flex flex-wrap justify-center gap-2">
                 {running.map((app, i) => (
                   <div key={app.path} className={`relative ${wiggle ? 'animate-wiggle' : ''}`} style={wiggle ? { animationDelay: `${(i % 4) * -0.07}s` } : undefined}>
@@ -1149,7 +1169,7 @@ export default function App() {
                     onPointerLeave={() => stopHold(null)}
                     onPointerCancel={() => stopHold(null)}
                     onContextMenu={e => e.preventDefault()}
-                    className={`relative flex w-[140px] flex-col items-center justify-start gap-2 rounded-2xl p-3 transition duration-200 active:scale-95 ${
+                    className={`relative flex w-[140px] flex-col items-center justify-start gap-2 rounded-2xl p-3 transition duration-200 active:scale-[0.97] ${
                       app.active ? 'bg-white/12 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.28)]' : ''
                     } ${flash[`quit:${app.path}`] === 'fail' ? 'animate-tile-fail' : ''} ${flash[`quit:${app.path}`] === 'busy' ? 'scale-90 opacity-40' : ''}`}>
                     {icons[`run:${app.path}`] ? (
@@ -1176,7 +1196,7 @@ export default function App() {
                     <button
                       aria-label={`quit ${app.name}`}
                       onClick={() => quitApp(app)}
-                      className="absolute top-1 left-1 grid h-7 w-7 animate-pop place-items-center rounded-full bg-[#3a3f49] text-white shadow-[0_3px_8px_rgba(0,0,0,0.5)] ring-1 ring-white/20 active:scale-90">
+                      className="hit absolute top-1 left-1 grid h-7 w-7 animate-pop place-items-center rounded-full bg-[#3a3f49] text-white shadow-[0_3px_8px_rgba(0,0,0,0.5)] ring-1 ring-white/20 active:scale-90">
                       <Svg className="h-3.5 w-3.5">{GLYPH.quit}</Svg>
                     </button>
                   )}
@@ -1203,7 +1223,7 @@ export default function App() {
           {clips.length === 0 ? (
             empty('Nothing copied yet. Text you copy on the Mac turns up here.')
           ) : (
-            <div ref={sheetList} className="-m-1.5 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5 [scrollbar-width:none]">
+            <div ref={sheetList} className="edge-fade -m-1.5 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-1.5 [scrollbar-width:none]">
               {clips.map((c, i) => (
                 <button
                   key={c.id}
