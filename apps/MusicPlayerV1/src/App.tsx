@@ -5457,6 +5457,8 @@ function Cassette({
     skin,
   };
 
+  // the jumps carry their seconds, which have to stay upright and big enough to read
+  const skip = useContext(SkipMode);
   // deck keys: light plastic caps in a recessed strip, the way a tape deck wears its transport. a
   // latching key stays down while it is doing its job, which is what play does on a deck
   const key = (label: string, onClick: () => void, children: ReactNode, wide?: boolean, held?: boolean) => (
@@ -5484,7 +5486,7 @@ function Cassette({
       }`}>
       {key('tape design', onTape, <TapeGlyph className="h-4 w-4" />)}
       {/* a column of keys runs the tape up and down, so the arrows point along the bar they sit in */}
-      {key('previous', onPrev, <Skip back className={`h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
+      {key('previous', onPrev, <Skip back className={skip ? 'h-6 w-6' : `h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
       {key(
         playing ? 'pause' : 'play',
         onToggle,
@@ -5492,7 +5494,7 @@ function Cassette({
         true,
         playing,
       )}
-      {key('next', onNext, <Skip className={`h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
+      {key('next', onNext, <Skip className={skip ? 'h-6 w-6' : `h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
     </div>
   );
 

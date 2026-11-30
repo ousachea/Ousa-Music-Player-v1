@@ -1,10 +1,11 @@
 // a pocket music player held sideways: a small lcd on the left carrying the cover, the track and the
 // bar, and a click wheel on the right whose four sides are the transport and whose ring turns the volume
-import { useRef, useState, type PointerEvent } from 'react';
+import { useContext, useRef, useState, type PointerEvent } from 'react';
 
 import type { Accent } from './artwork-color';
 import type { ClockParts } from './clock';
 import { FitTitle } from './fit-title';
+import { SkipIcon, SkipMode } from './style-kit';
 
 type Rotate = 0 | 90 | 180 | 270;
 
@@ -489,6 +490,8 @@ function Wheel({
 }
 
 function Glyph({ kind }: { kind: 'prev' | 'next' | 'playpause' }) {
+  const skip = useContext(SkipMode);
+  if (skip && kind !== 'playpause') return <SkipIcon back={kind === 'prev'} className="h-[24px] w-[24px]" />;
   if (kind === 'playpause') {
     return (
       <svg viewBox="0 0 34 18" className="h-[18px] w-[34px]" fill="currentColor">
