@@ -393,7 +393,7 @@ export default function App() {
         {view === 'settings' ? (
           <SettingsView prefs={prefs} setPref={setPref} usage={usage} server={server} trouble={trouble} onSweep={repaint} />
         ) : view === 'albums' ? (
-          <div ref={list} className="min-h-0 flex-1 overflow-y-auto p-3 [scrollbar-width:none]">
+          <div ref={list} className="edge-fade min-h-0 flex-1 overflow-y-auto p-3 [scrollbar-width:none]">
             {albums.length === 0 ? (
               <Nothing text={trouble ? FAILURE_TEXT[trouble.kind] : 'No albums here yet'} />
             ) : (
@@ -417,7 +417,7 @@ export default function App() {
             )}
           </div>
         ) : (
-          <div ref={list} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto p-3 [scrollbar-width:none]">
+          <div ref={list} onScroll={onScroll} className="edge-fade min-h-0 flex-1 overflow-y-auto p-3 [scrollbar-width:none]">
             {shown.length === 0 ? (
               <Nothing
                 text={
@@ -781,7 +781,7 @@ function SettingsView({
   const full = Math.min(1, mb / prefs.cacheMb);
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-width:none]">
+    <div className="edge-fade min-h-0 flex-1 overflow-y-auto p-4 [scrollbar-width:none]">
       <div className="rounded-2xl bg-white/4 p-4">
         <div className="font-mono text-eyebrow tracking-[0.22em] text-dim uppercase">Immich</div>
         <div className="mt-2 text-hint text-soft">

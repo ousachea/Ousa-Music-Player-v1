@@ -1,5 +1,9 @@
 # O-Photos
 
+## 0.2.6
+
+The album and photo lists fade at their edges rather than cutting a row in half. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.2.5
 
 Bigger icon: the ring and its glyph now fill the tile.
