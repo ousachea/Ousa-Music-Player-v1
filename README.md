@@ -57,6 +57,9 @@ record or disc. Anything you can tap to change a style's look, such as the recor
 slider, the tape-design key and the Polaroid's photo, lights up for a moment every so often so it gets found.
 In Cover, CD, Flow, Pocket and Poster a long song title shrinks to fit rather than being cut off.
 
+At power-on the player shows Starting… until it is up. If the Car Thing wasn't ready to serve it yet, it tries again on its
+own rather than leaving the screen black.
+
 Swiping left or right to skip moves the player with your finger, and it stretches against a little resistance
 once you've dragged far enough to skip. Let go short of that and it springs back without skipping. Dragging a seek bar
 never skips a track.

@@ -10,6 +10,8 @@ Dim text such as hints and row subtitles is brighter and easier to read at a gla
 
 The clock in Cover and Poster is half as big again, so it reads from the driver's seat. The Clock size setting still scales it.
 
+The player no longer sits on a black screen after the Car Thing powers on. If it starts before the device is ready to serve it, it shows Starting… and tries again on its own, and if it hits a fault while the phone's details are still arriving it restarts itself rather than going dark.
+
 ## 0.51.1
 
 The store listing now shows twenty-one of the player styles: Cover, then the artwork, records and tapes, devices, road and screens, and signs and paper styles, four to a screenshot.

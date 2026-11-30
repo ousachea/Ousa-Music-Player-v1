@@ -5,9 +5,45 @@
     <meta name="viewport" content="width=800, height=480, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <title>O-Music Player</title>
+    <script>
+      // at a cold boot the kiosk can open this page before the device serves the rest of it, and a script or
+      // stylesheet that fails then leaves the screen black for good. if a file fails, or the app has not drawn
+      // within a few seconds, load the page again, a few times at most, further apart each time
+      (function () {
+        var KEY = 'boot-tries';
+        var tries = Number(sessionStorage.getItem(KEY) || 0);
+        var pending = false;
+        function retry() {
+          if (pending || tries >= 5) return;
+          pending = true;
+          sessionStorage.setItem(KEY, String(tries + 1));
+          setTimeout(function () {
+            location.reload();
+          }, 1000 + tries * 2000);
+        }
+        addEventListener(
+          'error',
+          function (e) {
+            var el = e.target;
+            var own = el && (el.tagName === 'SCRIPT' || el.tagName === 'LINK');
+            if (own && !document.documentElement.hasAttribute('data-mounted')) retry();
+          },
+          true,
+        );
+        setTimeout(function () {
+          if (!document.documentElement.hasAttribute('data-mounted')) retry();
+        }, 10000);
+      })();
+    </script>
   </head>
   <body class="m-0 h-screen w-screen overflow-hidden touch-none select-none antialiased">
-    <div id="root" class="h-full w-full"></div>
+    <div id="root" class="h-full w-full">
+      <!-- styled inline, since the stylesheet may be the file that has not arrived; the app replaces it -->
+      <div
+        style="display: grid; place-items: center; width: 800px; height: 480px; background: #060809; color: #a7adb5; font: 500 20px system-ui, sans-serif">
+        Starting…
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
