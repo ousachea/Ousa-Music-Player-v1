@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "dev:device": "vite --mode device",
+    "sim": "bun scripts/sim.ts --vite",
     "build": "vite build && vite build -c vite.settings.config.ts",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",

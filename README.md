@@ -784,11 +784,17 @@ The list starts empty each time the app opens, since the phone only sends what a
 
 ```sh
 bun run dev <slug>                           # run one app against a connected Car Thing
+bun run --cwd apps/MusicPlayerV1 sim         # the player in a desktop browser, no Car Thing needed
 bun run --cwd apps/MusicPlayerV1 push        # build and install onto the device
 bun run --cwd apps/MusicPlayerV1 typecheck   # types for src, settings and extension
 bun run check                                # the whole gate: typecheck, build, bundle, catalog
 bun run bump MusicPlayerV1 patch -m "note"   # move the version and open a changelog entry
 ```
+
+`sim` starts a stand-in for the Car Thing with five made-up songs and drawn covers, plus the dev server pointed at it.
+Play, pause, skip, seek, shuffle, the queue, the library and settings all work. Use the keyboard for the device's
+buttons: `1`-`4` for the presets, `m` for Mode, `Escape` for Back, and a horizontal scroll for the wheel. Settings last
+until the simulator stops.
 
 | App | Dev server |
 | --- | --- |
