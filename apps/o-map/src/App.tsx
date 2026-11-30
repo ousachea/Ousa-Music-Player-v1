@@ -20,6 +20,7 @@ import {
   yToLat,
   type Place,
 } from './map';
+import { Overlay } from './overlay';
 
 const W = 800;
 const H = 480;
@@ -200,19 +201,19 @@ export default function App() {
         <button
           aria-label="zoom in"
           onClick={() => zoomBy(1)}
-          className="grid h-12 w-12 place-items-center rounded-full bg-black/70 text-row-lg ring-1 ring-white/12 backdrop-blur-md transition active:scale-95">
+          className="grid h-12 w-12 place-items-center rounded-full bg-black/70 text-row-lg ring-1 ring-white/12 backdrop-blur-md transition active:scale-[0.97]">
           +
         </button>
         <button
           aria-label="zoom out"
           onClick={() => zoomBy(-1)}
-          className="grid h-12 w-12 place-items-center rounded-full bg-black/70 text-row-lg ring-1 ring-white/12 backdrop-blur-md transition active:scale-95">
+          className="grid h-12 w-12 place-items-center rounded-full bg-black/70 text-row-lg ring-1 ring-white/12 backdrop-blur-md transition active:scale-[0.97]">
           −
         </button>
         <button
           aria-label="recentre"
           onClick={() => goTo(BY_KEY[prefs.place] ?? PLACES[0]!)}
-          className="grid h-12 w-12 place-items-center rounded-full bg-white text-screen shadow-lg transition active:scale-95">
+          className="grid h-12 w-12 place-items-center rounded-full bg-white text-screen shadow-lg transition active:scale-[0.97]">
           <Target className="h-6 w-6" />
         </button>
       </div>
@@ -233,14 +234,16 @@ export default function App() {
         </span>
       </div>
 
-      {panel && (
+      <Overlay open={panel} className="z-10">
+        {() => (
         <Settings
           prefs={prefs}
           setPref={setPref}
           missing={missing}
           onClose={() => setPanel(false)}
         />
-      )}
+        )}
+      </Overlay>
     </div>
   );
 }

@@ -1,5 +1,9 @@
 # O-Map
 
+## 0.1.6
+
+The settings panel rises in and slides away when it closes instead of vanishing. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.1.5
 
 Bigger icon: the ring and its glyph now fill the tile.
