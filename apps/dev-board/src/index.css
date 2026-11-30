@@ -65,7 +65,7 @@
   --color-rule: color-mix(in srgb, var(--color-fg) 10%, transparent);
   --color-rule-strong: color-mix(in srgb, var(--color-fg) 15%, transparent);
   --color-edge: color-mix(in srgb, var(--color-fg) 25%, transparent);
-  --color-dim: color-mix(in srgb, var(--color-fg) 35%, transparent);
+  --color-dim: color-mix(in srgb, var(--color-fg) 50%, transparent);
   --color-soft: color-mix(in srgb, var(--color-fg) 55%, transparent);
   --color-near: color-mix(in srgb, var(--color-fg) 80%, transparent);
 
@@ -114,4 +114,49 @@
     overflow: hidden;
     overscroll-behavior: none;
   }
+}
+
+/* long display lines break into even halves rather than leaving one word alone */
+.font-display {
+  text-wrap: balance;
+}
+
+/* a list fades out at its edges rather than cutting a row in half */
+.edge-fade {
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+
+/* a small control keeps its look but answers a 44px finger */
+.hit:not(.absolute, .fixed) {
+  position: relative;
+}
+
+.hit::after {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc(50% - 22px));
+}
+
+/* a panel rises and fades in, and leaves the same way a fifth quicker */
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@keyframes overlay-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.overlay {
+  animation: overlay-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay[data-leaving] {
+  animation: overlay-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
 }

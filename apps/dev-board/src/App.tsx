@@ -201,7 +201,7 @@ export default function App() {
       {problem && <div className={`rounded-xl px-4 py-2.5 text-row ${error ? 'bg-err-soft text-err' : 'bg-white/6 text-soft'}`}>{problem}</div>}
 
       {!board ? (
-        <div className="grid flex-1 place-items-center text-title text-dim">{problem ? '' : 'Reading GitHub on the Mac...'}</div>
+        <div className="grid flex-1 place-items-center text-title text-dim">{problem ? '' : 'Reading GitHub on the Mac…'}</div>
       ) : shown.length === 0 ? (
         <div className="grid flex-1 place-items-center text-title text-soft">{EMPTY[page]}</div>
       ) : (
