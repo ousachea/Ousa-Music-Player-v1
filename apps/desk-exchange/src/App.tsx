@@ -24,6 +24,7 @@ import {
   type SpanKey,
 } from './market';
 import { loadWatchlist, saveWatchlist } from './store';
+import { Overlay } from './overlay';
 
 /** gains green and losses red, or the other way round, which is how much of Asia reads a board */
 const PALETTES = {
@@ -249,7 +250,8 @@ export default function App() {
 
       {tape && <Tape t={t} vol={vol} colours={colours} />}
 
-      {panel && (
+      <Overlay open={panel} className="z-10">
+        {() => (
         <Panel
           pace={pace}
           volatility={volatility}
@@ -271,7 +273,8 @@ export default function App() {
           onWatchOnly={next => setOverride('watchlistOnly', String(next))}
           onHold={next => setHeld(next ? Date.now() : null)}
         />
-      )}
+        )}
+      </Overlay>
     </div>
   );
 }
@@ -423,7 +426,7 @@ function Breaking({
         <button
           aria-label="dismiss"
           onClick={onDismiss}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-row text-dim transition active:scale-90">
+          className="hit grid h-8 w-8 shrink-0 place-items-center rounded-full text-row text-dim transition active:scale-90">
           ×
         </button>
       </div>
@@ -698,7 +701,7 @@ function Chart({
               key={s.key}
               aria-pressed={s.key === span}
               onClick={() => onSpan(s.key)}
-              className={`rounded-full px-3 py-1 font-mono text-hint transition active:scale-95 ${
+              className={`rounded-full px-3 py-1 font-mono text-hint transition active:scale-[0.97] ${
                 s.key === span ? 'bg-off-white text-screen' : 'bg-white/8 text-dim'
               }`}>
               {s.label}
@@ -880,7 +883,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       aria-pressed={on}
       onClick={onClick}
-      className={`rounded-full px-3 py-1.5 text-hint font-medium transition active:scale-95 ${
+      className={`rounded-full px-3 py-1.5 text-hint font-medium transition active:scale-[0.97] ${
         on ? 'bg-off-white text-screen' : 'bg-white/8 text-dim'
       }`}>
       {children}
