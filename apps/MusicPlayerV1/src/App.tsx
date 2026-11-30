@@ -3125,7 +3125,7 @@ function Poster({
       <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-black/40" />
 
       <div className={`absolute inset-x-8 top-6 flex ${JUSTIFY[clockPos]}`}>
-        <ClockView parts={wallClock} size={(12 * clockSize) / 100} className="text-off-white/75" color={tint} />
+        <ClockView parts={wallClock} size={(18 * clockSize) / 100} className="text-off-white/75" color={tint} />
       </div>
 
       {showTransport && (
@@ -3342,7 +3342,7 @@ function Widget({
     <div className={`flex shrink-0 ${JUSTIFY[clockPos]}`}>
       <ClockView
         parts={wallClock}
-        size={((small ? 10 : 11) * clockSize) / 100}
+        size={((small ? 14 : 16) * clockSize) / 100}
         className="text-dim"
         color={accent?.soft}
       />

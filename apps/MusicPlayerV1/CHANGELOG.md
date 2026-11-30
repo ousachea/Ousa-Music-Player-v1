@@ -8,6 +8,8 @@ Swiping to skip moves the player with your finger, with a little resistance past
 
 Dim text such as hints and row subtitles is brighter and easier to read at a glance. Play and pause trade places with a quick soft-focus change, long titles break into more even lines, the queue and library lists fade at their edges, buttons press in more gently, and the Shuffle, Repeat and Sleep chips are bigger to tap.
 
+The clock in Cover and Poster is half as big again, so it reads from the driver's seat. The Clock size setting still scales it.
+
 ## 0.51.1
 
 The store listing now shows twenty-one of the player styles: Cover, then the artwork, records and tapes, devices, road and screens, and signs and paper styles, four to a screenshot.
