@@ -75,6 +75,11 @@ export const GROUPS: { title: string; rows: Row[] }[] = [
         hint: 'Favourites: hold a preset to save what is playing, press it to play it again.',
       },
       {
+        key: 'podcast',
+        label: 'Podcast controls',
+        hint: 'Back 15s and ahead 30s in place of previous and next, for podcasts and audiobooks.',
+      },
+      {
         key: 'tip',
         label: 'Offer to hide the buttons',
         hint: 'A one-time note, a few seconds into a track, saying the presets do what the on-screen buttons do.',

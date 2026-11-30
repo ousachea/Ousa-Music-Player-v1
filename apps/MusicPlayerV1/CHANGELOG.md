@@ -1,5 +1,15 @@
 # O-Music Player
 
+## 0.52.0
+
+Podcast mode: when a podcast or an audiobook is playing, previous and next jump back 15 seconds and ahead 30 instead of skipping the whole episode. That goes for the on-screen buttons, the presets and a swipe across the screen, and the buttons draw as the jumps they now make, as -15 and +30 on Stereo's display. Press the wheel twice or three times for the next or previous episode.
+
+The queue sheet gains a Speed control while an episode plays, stepping through 1×, 1.25×, 1.5× and 2×. It works where the app playing lets it, such as a podcast app on your computer; Spotify and an iPhone keep their own speed, and the player says so.
+
+Episodes are spotted from what each source reports: the media type an iPhone sends, a Spotify episode or show, the podcast app playing on a computer, such as Apple Podcasts, Pocket Casts, Overcast, gPodder or Kasts, or a show that calls itself a podcast. A browser tab says nothing of what it plays, so anything in a browser longer than 15 minutes counts as one too. Podcast controls, under Controls, sets it to Always for an app it misses, or Off.
+
+An episode no longer picks up a song's album art or explicit tag from the music catalogue.
+
 ## 0.51.1
 
 The store listing now shows twenty-one of the player styles: Cover, then the artwork, records and tapes, devices, road and screens, and signs and paper styles, four to a screenshot.

@@ -1,9 +1,9 @@
 // terminal: the song printed on a green-on-black command line, with code raining down the screen behind it the whole
 // time. each new song prints a fresh block under the last few, with an ascii progress bar and a cursor waiting at the
 // prompt; the buttons are bracketed commands
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 
-import { cells, fmt, type StyleProps } from './style-kit';
+import { cells, fmt, SkipMode, type StyleProps } from './style-kit';
 
 const TERMINAL_GREEN = '#39ff7a';
 const KEY_MS = 18;
@@ -89,6 +89,7 @@ export function Terminal({
   colour,
   onColour,
 }: StyleProps & { colour: 'green' | 'album'; onColour: () => void }) {
+  const skip = useContext(SkipMode);
   // the classic green, or the cover's own colour; with the cover's, the drops' heads stay near white so they read on any
   const GREEN = colour === 'album' && accent ? accent.soft : TERMINAL_GREEN;
   const head = colour === 'album' && accent ? '#f4f4f4' : '#c8ffd9';
@@ -159,9 +160,9 @@ export function Terminal({
         <div className={`mt-5 ${upright ? 'grid grid-cols-4 gap-2' : 'flex items-center gap-3'}`}>
           {showTransport && (
             <>
-              {command('|<', 'prev', onPrev, '', upright)}
+              {command(skip ? '<<' : '|<', skip ? '-15s' : 'prev', onPrev, '', upright)}
               {command(playing ? '||' : '>', playing ? 'pause' : 'play', onToggle, '', upright)}
-              {command('>|', 'next', onNext, '', upright)}
+              {command(skip ? '>>' : '>|', skip ? '+30s' : 'next', onNext, '', upright)}
             </>
           )}
           {command('*', colour === 'album' ? 'album' : 'green', onColour, `animate-hint ${upright ? (showTransport ? '' : 'col-start-4') : 'ml-auto'}`)}

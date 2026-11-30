@@ -2,6 +2,7 @@ import { BridgethingClient, type ConnectionState, type PlayerState } from '@brid
 import {
   Fragment,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -48,7 +49,8 @@ import { Terminal } from './terminal';
 import { Ticket } from './ticket';
 import { Tuner } from './tuner';
 import { Typewriter } from './typewriter';
-import { ButtonLook, Transport, type StyleProps } from './style-kit';
+import { ButtonLook, SkipIcon, SkipMode, Transport, type StyleProps } from './style-kit';
+import { AHEAD_MS, BACK_MS, isSpoken, nextSpeed, sourceOf, speedLabel, type SourceApp } from './podcast';
 import { version } from '../public/manifest.json';
 import { POCKET_BODIES, Pocket } from './pocket';
 import { GLOWS, PixelNote, Stereo, glowColor } from './stereo';
@@ -85,6 +87,8 @@ const HOLD_MS_SAVE = 800;
 const TOAST_MS = 1600;
 // the sleep timer steps through these minutes, then back off
 const SLEEP_STEPS = [15, 30, 60];
+// speed is a command with no reply, so whether the app took it shows only in the state it sends back by then
+const SPEED_CHECK_MS = 2000;
 // the seek bar each style gets on Auto: the wave for Poster, a neon line in the dark and on the jukebox, cells on
 // the board, ink on the polaroid; the rest keep the plain line
 const AUTO_SEEK: Partial<Record<Prefs['theme'], SeekKind>> = {
@@ -233,6 +237,21 @@ export default function App() {
     };
   }, [client]);
 
+  // the player app is named only on playback updates, never in the snapshot
+  const [sourceApp, setSourceApp] = useState<SourceApp | null>(null);
+  const stateNow = useRef<PlayerState | null>(null);
+  stateNow.current = state;
+  useEffect(
+    () =>
+      client.player.onDelta(d => {
+        const p = d.playback;
+        if (!p || (p.appBundle == null && p.appDisplayName == null)) return;
+        const id = d.mediaItem?.persistentId ?? stateNow.current?.track?.persistentId ?? stateNow.current?.track?.uri;
+        setSourceApp({ bundle: p.appBundle, name: p.appDisplayName, source: sourceOf(id) });
+      }),
+    [client],
+  );
+
   const accentOn = prefs.accent === 'artwork' ? accent : null;
   // Cover is drawn after a lock screen, which has a plain line and no room for a wave, so it keeps
   // one whatever the seek setting says; every other style honours the choice
@@ -273,7 +292,20 @@ export default function App() {
   const playback = state?.playback ?? null;
   const artworkId = track?.artworkId ?? null;
   const playing = playback?.state === 'playing';
-  const duration = track?.durationMs ?? 0;
+  // a browser can drop a video's length partway through, so the last one it gave for this item stands in
+  const lengthSeen = useRef<{ key: string; ms: number } | null>(null);
+  const trackKey = track?.persistentId ?? track?.uri ?? track?.title ?? null;
+  if (trackKey && track?.durationMs) lengthSeen.current = { key: trackKey, ms: track.durationMs };
+  const duration = track?.durationMs || (trackKey && lengthSeen.current?.key === trackKey ? lengthSeen.current.ms : 0);
+  const measured = state?.track && duration && !state.track.durationMs
+    ? { ...state, track: { ...state.track, durationMs: duration } }
+    : state;
+  // the song catalogue only ever finds the wrong cover for an episode, whatever the controls are set to
+  const episode = isSpoken(measured, sourceApp, 'auto');
+  // a source that refuses absolute seeks, or a stream with no length, can only skip
+  const spoken =
+    isSpoken(measured, sourceApp, prefs.podcast) && duration > 0 && playback?.setElapsedTimeAvailable !== false;
+  const speed = state?.options.speed ?? 1;
 
   // the phone's own heart for the song, kept in step with a like made anywhere else
   const [liked, setLiked] = useState<boolean | null>(null);
@@ -364,7 +396,7 @@ export default function App() {
 
   // the daemon's 512 shows immediately; the sharper copy replaces it when it arrives
   useEffect(() => {
-    if (!prefs.hdArt || (!track?.album && !track?.title)) return;
+    if (!prefs.hdArt || episode || (!track?.album && !track?.title)) return;
     let stale = false;
     setFoundArtist(null);
     hdArtwork(client, { artist: track.artist ?? null, album: track.album ?? null, title: track.title ?? null })
@@ -380,13 +412,13 @@ export default function App() {
     return () => {
       stale = true;
     };
-  }, [client, prefs.hdArt, track?.artist, track?.album, track?.title]);
+  }, [client, prefs.hdArt, episode, track?.artist, track?.album, track?.title]);
 
   useEffect(() => setBrowse(0), [track?.persistentId, track?.title, prefs.theme]);
 
   useEffect(() => {
     setExplicit(false);
-    if (!prefs.hdArt || !track?.title) return;
+    if (!prefs.hdArt || episode || !track?.title) return;
     let stale = false;
     explicitFor(client, { artist: track.artist ?? null, title: track.title })
       .then(flag => {
@@ -396,7 +428,7 @@ export default function App() {
     return () => {
       stale = true;
     };
-  }, [client, prefs.hdArt, track?.artist, track?.title]);
+  }, [client, prefs.hdArt, episode, track?.artist, track?.title]);
 
   useEffect(() => {
     if (!prefs.tip || !prefs.transport || !track) return;
@@ -491,17 +523,43 @@ export default function App() {
   const browseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // a track can also change on its own when one ends, which counts as going forward
   const skipDir = useRef<'next' | 'prev'>('next');
-  const goNext = useCallback(() => {
+  const trackNext = useCallback(() => {
     skipDir.current = 'next';
     client.player.skipNext();
   }, [client]);
-  const goPrev = useCallback(
+  const trackPrev = useCallback(
     (allowSeeking: boolean) => {
       skipDir.current = 'prev';
       client.player.skipPrev({ allowSeeking });
     },
     [client],
   );
+  // in a podcast every previous and next jumps within the episode; the wheel's double and triple press still change it
+  const goNext = useCallback(() => {
+    if (!spoken) return trackNext();
+    seek((scrub ?? live) + AHEAD_MS);
+    flash(`${AHEAD_MS / 1000}s ›`);
+  }, [spoken, trackNext, seek, scrub, live, flash]);
+  const goPrev = useCallback(
+    (allowSeeking: boolean) => {
+      if (!spoken) return trackPrev(allowSeeking);
+      seek((scrub ?? live) - BACK_MS);
+      flash(`‹ ${BACK_MS / 1000}s`);
+    },
+    [spoken, trackPrev, seek, scrub, live, flash],
+  );
+
+  const speedCheck = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (speedCheck.current && clearTimeout(speedCheck.current)), []);
+  const stepSpeed = useCallback(() => {
+    const to = nextSpeed(speed);
+    client.player.setSpeed({ speed: to }).catch(() => {});
+    flash(`Speed ${speedLabel(to)}`);
+    if (speedCheck.current) clearTimeout(speedCheck.current);
+    speedCheck.current = setTimeout(() => {
+      if (Math.abs((stateNow.current?.options.speed ?? 1) - to) > 0.01) flash('This app keeps its own speed');
+    }, SPEED_CHECK_MS);
+  }, [client, speed, flash]);
 
   // one press plays or pauses, two skip forward, three skip back
   const clicks = useRef(0);
@@ -515,16 +573,16 @@ export default function App() {
       clicks.current = 0;
       if (count === 1) toggle();
       else if (count === 2) {
-        goNext();
-        flash('Next ›');
+        trackNext();
+        flash(spoken ? 'Next episode ›' : 'Next ›');
       }
       // a triple press means the previous track, never a restart of this one
       else {
-        goPrev(false);
-        flash('‹ Previous');
+        trackPrev(false);
+        flash(spoken ? '‹ Previous episode' : '‹ Previous');
       }
     }, MULTI_CLICK_MS);
-  }, [flash, goNext, goPrev, toggle]);
+  }, [flash, spoken, trackNext, trackPrev, toggle]);
   // a press that is still down: the wheel likes on a hold, a favourites preset saves on one
   const holdKey = useRef<{ key: string; done: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
 
@@ -698,7 +756,7 @@ export default function App() {
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
     };
-  }, [client, duration, flash, flashHud, library, live, lyrics, panel, playRow, presetSlots, prefs.presets, prefs.rotate, prefs.seekSeconds, prefs.theme, prefs.transport, prefs.wheel, press, screenOff, scrub, seek, setPref, sheet, state, stylePage, toggle, toggleLike]);
+  }, [client, duration, flash, flashHud, goNext, goPrev, library, live, lyrics, panel, playRow, presetSlots, prefs.presets, prefs.rotate, prefs.seekSeconds, prefs.theme, prefs.transport, prefs.wheel, press, screenOff, scrub, seek, setPref, sheet, state, stylePage, toggle, toggleLike]);
 
   if (!track)
     return (
@@ -750,6 +808,7 @@ export default function App() {
   return (
     <Stage rotate={prefs.rotate} dark={dark}>
     <ButtonLook.Provider value={prefs.buttons}>
+    <SkipMode.Provider value={spoken}>
     <div className="relative h-full w-full overflow-hidden bg-screen" data-motion={prefs.motion ? undefined : 'off'}>
       {/* outside the keyed wrapper: inside it, every track change tore the blurred art down and
           built it again, which showed as a flash while the new one decoded */}
@@ -1181,7 +1240,7 @@ export default function App() {
               {prefs.transport && (
               <div className="flex shrink-0 items-center justify-center gap-12">
                 <Ghost label="previous" onClick={() => goPrev(true)}>
-                  <Skip className="h-10 w-10 -scale-x-100" />
+                  <Skip back className="h-10 w-10" />
                 </Ghost>
                 <Ghost label={playing ? 'pause' : 'play'} tint={accentOn?.fill} onClick={toggle}>
                   <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
@@ -1291,6 +1350,8 @@ export default function App() {
             playback?.queueIndex != null && playback.queueCount ? { index: playback.queueIndex, count: playback.queueCount } : null
           }
           onSleep={stepSleep}
+          speed={spoken ? speed : null}
+          onSpeed={stepSpeed}
           onLibrary={() => {
             setSheet(false);
             setLibrary(true);
@@ -1327,6 +1388,7 @@ export default function App() {
       )}
       <Toast toast={toast} />
     </div>
+    </SkipMode.Provider>
     </ButtonLook.Provider>
     </Stage>
   );
@@ -1346,6 +1408,8 @@ function QueueSheet({
   onRepeat,
   sleepAt,
   onSleep,
+  speed,
+  onSpeed,
   onLibrary,
   position,
   onPick,
@@ -1362,6 +1426,9 @@ function QueueSheet({
   onRepeat: () => void;
   sleepAt: number | null;
   onSleep: () => void;
+  // only while a podcast plays
+  speed: number | null;
+  onSpeed: () => void;
   onLibrary: () => void;
   // where the song sits in the phone's list, which an iphone sends even when it sends no list
   position: { index: number; count: number } | null;
@@ -1423,6 +1490,11 @@ function QueueSheet({
           <Chip on={!!sleepAt} tint={tint} onClick={onSleep}>
             {sleepAt ? `Sleep ${Math.max(1, Math.round((sleepAt - Date.now()) / 60_000))}m` : 'Sleep'}
           </Chip>
+          {speed != null && (
+            <Chip on={Math.abs(speed - 1) > 0.01} tint={tint} onClick={onSpeed}>
+              {`Speed ${speedLabel(speed)}`}
+            </Chip>
+          )}
           <Chip on={false} tint={tint} onClick={onLibrary}>
             Library
           </Chip>
@@ -1567,6 +1639,7 @@ const ENUMS: Record<string, { values: string[]; labels: string[] }> = {
   vinylFront: { values: ['record', 'sleeve'], labels: ['Record', 'Sleeve'] },
   wheel: { values: ['volume', 'seek'], labels: ['Volume', 'Scrub'] },
   presets: { values: ['transport', 'favourites'], labels: ['Transport', 'Favourites'] },
+  podcast: { values: ['auto', 'always', 'off'], labels: ['Auto', 'Always', 'Off'] },
   idleOff: { values: IDLE_OFF.map(String), labels: IDLE_OFF.map(m => (m ? `${m} min` : 'Never')) },
   seek: {
     values: ['auto', 'bar', 'wave', 'cells', 'dots', 'glow', 'hand', 'pill', 'ruler', 'pulse', 'stripes'],
@@ -2026,7 +2099,7 @@ function controlsHelp(favourites: boolean): [string, string][] {
   return [
     ['Turn the wheel', 'Volume, or scrub, set under Controls'],
     ['Press the wheel', 'Play or pause'],
-    ['Press it twice / three times', 'Next / previous track'],
+    ['Press it twice / three times', 'Next / previous track or episode'],
     ['Hold the wheel', 'Like or unlike the song'],
     ['Button under the wheel', 'Settings'],
     ['Press it twice', 'Show or hide the on-screen buttons'],
@@ -2043,6 +2116,7 @@ function controlsHelp(favourites: boolean): [string, string][] {
     ['Mode', 'Next style'],
     ['Hold Mode', 'Back to the home screen'],
     ['Swipe across', 'Next or previous track'],
+    ['In a podcast', 'Previous, next and swipes jump back 15s and ahead 30s'],
     ['Pull up from the bottom', 'Queue, shuffle, repeat, sleep timer, like'],
     ['Pull down from the top', 'Your library: liked, browse, search'],
   ];
@@ -2772,7 +2846,7 @@ function PictureDisc({
         {showTransport ? (
           <div className="flex items-center gap-9">
             <Round label="previous" size="h-14 w-14" onClick={onPrev}>
-              <Skip className="h-5 w-5 -scale-x-100" />
+              <Skip back className="h-5 w-5" />
             </Round>
             <Round label={playing ? 'pause' : 'play'} size="h-[4.5rem] w-[4.5rem]" tint={accent?.fill} onClick={onToggle}>
               <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
@@ -2937,7 +3011,7 @@ function CdDeck({
           : '#1c1e22',
       }}>
       {[
-        { label: 'previous', on: onPrev, icon: <Skip className="h-6 w-6 -scale-x-100" /> },
+        { label: 'previous', on: onPrev, icon: <Skip back className="h-6 w-6" /> },
         {
           label: playing ? 'pause' : 'play',
           on: onToggle,
@@ -3143,7 +3217,7 @@ function Poster({
             onClick={onPrev}
             style={{ color: tint }}
             className="-m-3 shrink-0 p-3 text-off-white transition-[transform,color] duration-300 ease-spring active:scale-90">
-            <Skip className="h-9 w-9 -scale-x-100" />
+            <Skip back className="h-9 w-9" />
           </button>
         )}
 
@@ -3356,7 +3430,7 @@ function Widget({
   const transport = !showTransport ? null : (
     <div className={`flex shrink-0 items-center justify-center ${small ? 'gap-12' : 'gap-10'}`}>
       <Ghost label="previous" onClick={onPrev}>
-        <Skip className={small ? 'h-9 w-9 -scale-x-100' : 'h-8 w-8 -scale-x-100'} />
+        <Skip back className={small ? 'h-9 w-9' : 'h-8 w-8'} />
       </Ghost>
       <Ghost label={playing ? 'pause' : 'play'} tint={accent?.fill} onClick={onToggle}>
         <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
@@ -3943,7 +4017,7 @@ function PresetHint({
   // stuck on top of the player, a single fade reads as part of the edge they are pointing at
   const scrim = { top: 'bg-gradient-to-b', bottom: 'bg-gradient-to-t', left: 'bg-gradient-to-r', right: 'bg-gradient-to-l' }[edge];
   const icons = [
-    <Skip key="p" className="h-4 w-4 -scale-x-100" />,
+    <Skip back key="p" className="h-4 w-4" />,
     playing ? <Pause key="t" className="h-4 w-4" /> : <Play key="t" className="h-4 w-4" />,
     <Skip key="n" className="h-4 w-4" />,
     <Turn key="r" className="h-4 w-4" />,
@@ -4222,7 +4296,7 @@ function Lyrics({
             onClick={onPrev}
             style={{ color: tint }}
             className="absolute bottom-6 left-6 z-[3] -m-3 p-3 transition-[transform,color] duration-300 ease-spring active:scale-90">
-            <Skip className="h-9 w-9 -scale-x-100" />
+            <Skip back className="h-9 w-9" />
           </button>
           <button
             aria-label="next"
@@ -4362,7 +4436,7 @@ function Lyrics({
               onClick={onPrev}
               style={{ color: tint }}
               className="-m-3 p-3 transition-[transform,color] duration-300 ease-spring active:scale-90">
-              <Skip className="h-8 w-8 -scale-x-100" />
+              <Skip back className="h-8 w-8" />
             </button>
             <button
               aria-label={playing ? 'pause' : 'play'}
@@ -4644,7 +4718,7 @@ function Dial({
               aria-label="previous"
               onClick={onPrev}
               className="grid h-11 w-11 place-items-center rounded-full transition active:scale-90">
-              <Skip className="h-7 w-7 -scale-x-100" />
+              <Skip back className="h-7 w-7" />
             </button>
             <button
               aria-label={playing ? 'pause' : 'play'}
@@ -5383,6 +5457,8 @@ function Cassette({
     skin,
   };
 
+  // the jumps carry their seconds, which have to stay upright and big enough to read
+  const skip = useContext(SkipMode);
   // deck keys: light plastic caps in a recessed strip, the way a tape deck wears its transport. a
   // latching key stays down while it is doing its job, which is what play does on a deck
   const key = (label: string, onClick: () => void, children: ReactNode, wide?: boolean, held?: boolean) => (
@@ -5410,7 +5486,7 @@ function Cassette({
       }`}>
       {key('tape design', onTape, <TapeGlyph className="h-4 w-4" />)}
       {/* a column of keys runs the tape up and down, so the arrows point along the bar they sit in */}
-      {key('previous', onPrev, <Skip className={`h-4 w-4 -scale-x-100 ${column ? 'rotate-90' : ''}`} />)}
+      {key('previous', onPrev, <Skip back className={skip ? 'h-6 w-6' : `h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
       {key(
         playing ? 'pause' : 'play',
         onToggle,
@@ -5418,7 +5494,7 @@ function Cassette({
         true,
         playing,
       )}
-      {key('next', onNext, <Skip className={`h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
+      {key('next', onNext, <Skip className={skip ? 'h-6 w-6' : `h-4 w-4 ${column ? 'rotate-90' : ''}`} />)}
     </div>
   );
 
@@ -5584,9 +5660,10 @@ function Pause({ className }: { className?: string }) {
 
 // two solid triangles rather than a triangle and a bar: the pair reads as scan at a glance, and the
 // mirrored copy is what draws previous
-function Skip({ className }: { className?: string }) {
+function Skip({ className = '', back }: { className?: string; back?: boolean }) {
+  if (useContext(SkipMode)) return <SkipIcon back={!!back} className={className} />;
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+    <svg viewBox="0 0 24 24" className={`${className} ${back ? '-scale-x-100' : ''}`} fill="currentColor">
       <path d="M1.6 5.6v12.8a0.9 0.9 0 0 0 1.38.76l9.6-6.4a0.9 0.9 0 0 0 0-1.52l-9.6-6.4a0.9 0.9 0 0 0-1.38.76Z" />
       <path d="M11.4 5.6v12.8a0.9 0.9 0 0 0 1.38.76l9.6-6.4a0.9 0.9 0 0 0 0-1.52l-9.6-6.4a0.9 0.9 0 0 0-1.38.76Z" />
     </svg>

@@ -1,9 +1,10 @@
 // cover flow: the track's cover square in the middle with its name over it, and the queue fanned out
 // in perspective either side, what is up next to the right and what has just played to the left
-import { useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
+import { useContext, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 
 import type { Accent } from './artwork-color';
 import { FitTitle } from './fit-title';
+import { SkipIcon, SkipMode } from './style-kit';
 import type { Queue } from './queue';
 
 // how many covers stand either side of the middle one
@@ -135,12 +136,17 @@ export function CoverFlow({
 
   // beside the cover the side is tall and narrow, so the buttons stack down it; under the cover, or
   // under a cover turned on its side, they run across
+  const skip = useContext(SkipMode);
   const transport = (large: boolean) => (
     <div
       className={`flex items-center text-white ${large ? (upright ? 'gap-6' : 'flex-col gap-6') : 'gap-9'}`}
       onClick={e => e.stopPropagation()}>
-      <button aria-label="previous" onClick={onPrev} className="p-1 transition active:scale-90">
-        <Glyph d={NEXT} className={`-scale-x-100 ${large ? 'h-8 w-8' : 'h-7 w-7'}`} />
+      <button aria-label={skip ? 'back 15 seconds' : 'previous'} onClick={onPrev} className="p-1 transition active:scale-90">
+        {skip ? (
+          <SkipIcon back className={large ? 'h-8 w-8' : 'h-7 w-7'} />
+        ) : (
+          <Glyph d={NEXT} className={`-scale-x-100 ${large ? 'h-8 w-8' : 'h-7 w-7'}`} />
+        )}
       </button>
       <button
         aria-label={playing ? 'pause' : 'play'}
@@ -150,8 +156,12 @@ export function CoverFlow({
           <Glyph d={playing ? PAUSE : PLAY} className={large ? 'h-8 w-8' : 'h-9 w-9'} />
         </span>
       </button>
-      <button aria-label="next" onClick={onNext} className="p-1 transition active:scale-90">
-        <Glyph d={NEXT} className={large ? 'h-8 w-8' : 'h-7 w-7'} />
+      <button aria-label={skip ? 'ahead 30 seconds' : 'next'} onClick={onNext} className="p-1 transition active:scale-90">
+        {skip ? (
+          <SkipIcon back={false} className={large ? 'h-8 w-8' : 'h-7 w-7'} />
+        ) : (
+          <Glyph d={NEXT} className={large ? 'h-8 w-8' : 'h-7 w-7'} />
+        )}
       </button>
     </div>
   );

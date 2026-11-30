@@ -111,11 +111,13 @@ const CHOICE_LABELS: Record<string, string> = {
 // choices whose names mean something else in another setting
 const FIELD_LABELS: Record<string, Record<string, string>> = {
   idleOff: { '0': 'Never', '5': 'After 5 minutes', '15': 'After 15 minutes', '30': 'After 30 minutes' },
+  podcast: { auto: 'Auto', always: 'Always', off: 'Off' },
 };
 
 const HINTS: Record<string, string> = {
   nightDim: 'Turns the screen down to a soft glow when the room goes dark, using the Car Thing\u2019s light sensor, and back to your brightness when the light returns.',
   presets: 'Saved favourites turn the four presets into shortcuts: hold one for a second to save the playlist or album playing now, press it to play that again. The wheel still plays, pauses and skips.',
+  podcast: 'For podcasts and audiobooks, previous and next jump back 15 seconds and ahead 30 instead of changing the episode, and the queue sheet gains a speed control where the app playing allows one. Press the wheel twice or three times for the next or previous episode. Auto spots them from what the phone or computer reports; Always is for an app it misses, and Off keeps the usual buttons.',
   idleOff: 'Turns the screen off once the music has been paused this long. Any button, a turn of the wheel or a touch wakes it.',
   wheel: 'Seeking always works by dragging the progress bar, whichever this is set to.',
   seekSeconds: 'How far one click of the wheel jumps. Lower is finer. Only used when the wheel is set to scrub.',

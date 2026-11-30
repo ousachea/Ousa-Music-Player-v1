@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
 import type { Accent } from './artwork-color';
+import { AHEAD_MS, BACK_MS } from './podcast';
 
 export type StyleProps = {
   artUrl: string | null;
@@ -56,6 +57,29 @@ function Icon({ d, className }: { d: string; className?: string }) {
   );
 }
 
+// a circling arrow with the seconds it jumps inside, the way podcast players draw it
+export function SkipIcon({ back, className }: { back: boolean; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round">
+      <path d={back ? 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3' : 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3'} />
+      <path d={back ? 'M6.7 3.2v3.5h3.5' : 'M17.3 3.2v3.5h-3.5'} />
+      <text x="12" y="15.4" textAnchor="middle" fontSize="8" fontWeight="700" fill="currentColor" stroke="none">
+        {(back ? BACK_MS : AHEAD_MS) / 1000}
+      </text>
+    </svg>
+  );
+}
+
+// set while a podcast or audiobook plays, so previous and next draw as the jumps they now make
+export const SkipMode = createContext(false);
+
 // the button look picked in settings, handed down by the player so no style has to pass it along
 export const ButtonLook = createContext<string>('auto');
 
@@ -93,14 +117,15 @@ export function Transport({
   icon?: string;
 }) {
   const look = LOOKS[useContext(ButtonLook)];
+  const skip = useContext(SkipMode);
   if (look) {
     button = look.button;
     play = look.play;
   }
   return (
     <div className={`flex items-center ${className ?? ''} ${look?.wrap ?? ''}`}>
-      <button aria-label="previous" onClick={onPrev} className={`grid place-items-center transition active:scale-90 ${button}`}>
-        <Icon d={NEXT} className={`-scale-x-100 ${icon}`} />
+      <button aria-label={skip ? 'back 15 seconds' : 'previous'} onClick={onPrev} className={`grid place-items-center transition active:scale-90 ${button}`}>
+        {skip ? <SkipIcon back className={icon} /> : <Icon d={NEXT} className={`-scale-x-100 ${icon}`} />}
       </button>
       <button
         aria-label={playing ? 'pause' : 'play'}
@@ -110,8 +135,8 @@ export function Transport({
           <Icon d={playing ? PAUSE : PLAY} className={icon} />
         </span>
       </button>
-      <button aria-label="next" onClick={onNext} className={`grid place-items-center transition active:scale-90 ${button}`}>
-        <Icon d={NEXT} className={icon} />
+      <button aria-label={skip ? 'ahead 30 seconds' : 'next'} onClick={onNext} className={`grid place-items-center transition active:scale-90 ${button}`}>
+        {skip ? <SkipIcon back={false} className={icon} /> : <Icon d={NEXT} className={icon} />}
       </button>
     </div>
   );
