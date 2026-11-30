@@ -1055,6 +1055,17 @@
         "size": 42483,
         "sha256": "740a2f7228fc2e3b9ae90722bf16b395832dbbb8e5c074819ec5d97166638daa"
       }
+    },
+    "0.51.2": {
+      "released_at": "2026-11-30T15:59:21.210Z",
+      "sha256": "83a0bc12f059f253c5241ce57fe797cd1618f381af77f14429d4a3ef9b76ab31",
+      "size": 1546285,
+      "file": "r/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.2.zip",
+      "settings": {
+        "file": "s/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.2.html",
+        "size": 42483,
+        "sha256": "740a2f7228fc2e3b9ae90722bf16b395832dbbb8e5c074819ec5d97166638daa"
+      }
     }
   },
   "01a07c16-be12-7003-91aa-482b107fdccb": {
@@ -1175,6 +1186,17 @@
       "file": "r/01a07c16-be12-7003-91aa-482b107fdccb/0.4.5.zip",
       "settings": {
         "file": "s/01a07c16-be12-7003-91aa-482b107fdccb/0.4.5.html",
+        "size": 26935,
+        "sha256": "40613e2f3a9aad26b2e2687dd27ebcc57fcf5322563b72fbf68732c427e13313"
+      }
+    },
+    "0.4.6": {
+      "released_at": "2026-11-30T15:59:26.731Z",
+      "sha256": "0def08e72e2be088cd0853dfc305022de6e284e9b103d3e913a087d491a57927",
+      "size": 1216285,
+      "file": "r/01a07c16-be12-7003-91aa-482b107fdccb/0.4.6.zip",
+      "settings": {
+        "file": "s/01a07c16-be12-7003-91aa-482b107fdccb/0.4.6.html",
         "size": 26935,
         "sha256": "40613e2f3a9aad26b2e2687dd27ebcc57fcf5322563b72fbf68732c427e13313"
       }
@@ -1402,6 +1424,17 @@
         "size": 28609,
         "sha256": "60a959919bc669e02e0d329b2034c1a0064923f9d011f1eb0816bbb6864447dc"
       }
+    },
+    "0.6.10": {
+      "released_at": "2026-11-30T15:59:49.101Z",
+      "sha256": "5bf3c7bc44f74e7606818df11c46a4876203328b42778cb25526c3e1cc47b54f",
+      "size": 1083640,
+      "file": "r/01a07c31-5053-72cd-a790-a2be27c8bc79/0.6.10.zip",
+      "settings": {
+        "file": "s/01a07c31-5053-72cd-a790-a2be27c8bc79/0.6.10.html",
+        "size": 28609,
+        "sha256": "60a959919bc669e02e0d329b2034c1a0064923f9d011f1eb0816bbb6864447dc"
+      }
     }
   },
   "01a07c6f-f65a-732a-ab3b-acae5a84b207": {
@@ -1500,6 +1533,17 @@
       "file": "r/01a07c6f-f65a-732a-ab3b-acae5a84b207/0.2.4.zip",
       "settings": {
         "file": "s/01a07c6f-f65a-732a-ab3b-acae5a84b207/0.2.4.html",
+        "size": 27799,
+        "sha256": "cbf2e5139bb442dc53438484d569e45217eb6f26f5960f8861edbf433d5ce6fd"
+      }
+    },
+    "0.2.5": {
+      "released_at": "2026-11-30T15:59:09.740Z",
+      "sha256": "7bbef68bdca7efaf60b9d4d4639a1a83e224328bdcb56ad902a17f456439e338",
+      "size": 1065139,
+      "file": "r/01a07c6f-f65a-732a-ab3b-acae5a84b207/0.2.5.zip",
+      "settings": {
+        "file": "s/01a07c6f-f65a-732a-ab3b-acae5a84b207/0.2.5.html",
         "size": 27799,
         "sha256": "cbf2e5139bb442dc53438484d569e45217eb6f26f5960f8861edbf433d5ce6fd"
       }
@@ -1612,6 +1656,17 @@
       "file": "r/01a07c7f-7529-7704-b7be-4ea1a6e66d1d/0.3.6.zip",
       "settings": {
         "file": "s/01a07c7f-7529-7704-b7be-4ea1a6e66d1d/0.3.6.html",
+        "size": 32646,
+        "sha256": "e79721740b8404a99f838edc5cd640e21a96bf1ce6ef2f85ba7b27ca93010a3a"
+      }
+    },
+    "0.3.7": {
+      "released_at": "2026-11-30T15:59:15.652Z",
+      "sha256": "331f6725432c5f648e544d50ccb679e87077f664efc0ab473a9f9e7621b2af23",
+      "size": 1070305,
+      "file": "r/01a07c7f-7529-7704-b7be-4ea1a6e66d1d/0.3.7.zip",
+      "settings": {
+        "file": "s/01a07c7f-7529-7704-b7be-4ea1a6e66d1d/0.3.7.html",
         "size": 32646,
         "sha256": "e79721740b8404a99f838edc5cd640e21a96bf1ce6ef2f85ba7b27ca93010a3a"
       }
@@ -1738,6 +1793,17 @@
         "size": 26915,
         "sha256": "a01042926a46239c50d17b4eb87c3017b8a2c028b9532b5bfb0c5079fa44ae63"
       }
+    },
+    "0.6.1": {
+      "released_at": "2026-11-30T15:59:03.820Z",
+      "sha256": "ad49603f50401fb766ba26f65d45d910b058638bcf0b6249670bfaed17e99e61",
+      "size": 1101974,
+      "file": "r/01a08085-a3c5-73fc-a3f9-1532161d74d2/0.6.1.zip",
+      "settings": {
+        "file": "s/01a08085-a3c5-73fc-a3f9-1532161d74d2/0.6.1.html",
+        "size": 26915,
+        "sha256": "a01042926a46239c50d17b4eb87c3017b8a2c028b9532b5bfb0c5079fa44ae63"
+      }
     }
   },
   "01a08bd6-9df2-70c3-ab08-cac2951ebcb6": {
@@ -1803,6 +1869,17 @@
       "file": "r/01a08bd6-9df2-70c3-ab08-cac2951ebcb6/0.1.5.zip",
       "settings": {
         "file": "s/01a08bd6-9df2-70c3-ab08-cac2951ebcb6/0.1.5.html",
+        "size": 26913,
+        "sha256": "53118aeab454bd4afe9e983322ab0f2171993ceefbdab52c33f481539202f5a3"
+      }
+    },
+    "0.1.6": {
+      "released_at": "2026-11-30T15:59:32.211Z",
+      "sha256": "8da7db758c3f4ea1eddf142a99145853e744d90aba7c8c1014167a87a37c48b6",
+      "size": 1050227,
+      "file": "r/01a08bd6-9df2-70c3-ab08-cac2951ebcb6/0.1.6.zip",
+      "settings": {
+        "file": "s/01a08bd6-9df2-70c3-ab08-cac2951ebcb6/0.1.6.html",
         "size": 26913,
         "sha256": "53118aeab454bd4afe9e983322ab0f2171993ceefbdab52c33f481539202f5a3"
       }
@@ -1885,6 +1962,17 @@
         "size": 26919,
         "sha256": "5b622928000f24937407a8215230495ba3c808eed8dd7680286649fd57cc68fa"
       }
+    },
+    "0.2.6": {
+      "released_at": "2026-11-30T15:59:37.722Z",
+      "sha256": "05ed271a4037507fa0969b762b37be80b60ef5566b26dd78e0e3a5842c4799c2",
+      "size": 1072071,
+      "file": "r/01a08be9-18e7-70a4-991d-5cb92145210f/0.2.6.zip",
+      "settings": {
+        "file": "s/01a08be9-18e7-70a4-991d-5cb92145210f/0.2.6.html",
+        "size": 26919,
+        "sha256": "5b622928000f24937407a8215230495ba3c808eed8dd7680286649fd57cc68fa"
+      }
     }
   },
   "01a102bb-1d76-7739-a093-ffb81f205f9b": {
@@ -1953,6 +2041,17 @@
         "size": 26777,
         "sha256": "33fe2350021c92e188ac0440877dc64caf113c66f6acd507c1a443c1868a6de0"
       }
+    },
+    "0.1.6": {
+      "released_at": "2026-11-30T15:59:43.632Z",
+      "sha256": "c7fef386b25a6375f6bab9566392217bb840a898ddd8214c64cf721c66f9a838",
+      "size": 1062930,
+      "file": "r/01a102bb-1d76-7739-a093-ffb81f205f9b/0.1.6.zip",
+      "settings": {
+        "file": "s/01a102bb-1d76-7739-a093-ffb81f205f9b/0.1.6.html",
+        "size": 26777,
+        "sha256": "33fe2350021c92e188ac0440877dc64caf113c66f6acd507c1a443c1868a6de0"
+      }
     }
   },
   "01a17177-893e-7726-bed0-f3e3b3847724": {
@@ -1988,6 +2087,17 @@
         "size": 39768,
         "sha256": "1e928c423617b3c138cb19a25655aeb224966c173e373be8495e5b01d655e0f1"
       }
+    },
+    "0.1.3": {
+      "released_at": "2026-11-30T15:59:04.273Z",
+      "sha256": "8a57537e1fed30cf9615ab8c5451a93b8307d3f4bd1da9fd639e82ec5faf3cea",
+      "size": 1100682,
+      "file": "r/01a17177-893e-7726-bed0-f3e3b3847724/0.1.3.zip",
+      "settings": {
+        "file": "s/01a17177-893e-7726-bed0-f3e3b3847724/0.1.3.html",
+        "size": 39768,
+        "sha256": "1e928c423617b3c138cb19a25655aeb224966c173e373be8495e5b01d655e0f1"
+      }
     }
   },
   "01a17177-9188-7022-a6d4-1760e6fd7434": {
@@ -2009,6 +2119,17 @@
       "file": "r/01a17177-9188-7022-a6d4-1760e6fd7434/0.1.1.zip",
       "settings": {
         "file": "s/01a17177-9188-7022-a6d4-1760e6fd7434/0.1.1.html",
+        "size": 39881,
+        "sha256": "8239cc73750903afd0f734c9b13513211427e220fed2f0c4c82857428bba5867"
+      }
+    },
+    "0.1.2": {
+      "released_at": "2026-11-30T15:59:10.181Z",
+      "sha256": "e32f713e01d97088435d2c91ccb4318ef20909025aa3ce22743a9b56302d965c",
+      "size": 1062084,
+      "file": "r/01a17177-9188-7022-a6d4-1760e6fd7434/0.1.2.zip",
+      "settings": {
+        "file": "s/01a17177-9188-7022-a6d4-1760e6fd7434/0.1.2.html",
         "size": 39881,
         "sha256": "8239cc73750903afd0f734c9b13513211427e220fed2f0c4c82857428bba5867"
       }
@@ -2044,6 +2165,17 @@
       "file": "r/01a185c2-0d9b-731a-b017-c5061b5bbe2a/0.1.2.zip",
       "settings": {
         "file": "s/01a185c2-0d9b-731a-b017-c5061b5bbe2a/0.1.2.html",
+        "size": 41143,
+        "sha256": "05dc58fa7546b24f22579bc349f634162b22b9d0867a186289c8e5bcd268de1e"
+      }
+    },
+    "0.1.3": {
+      "released_at": "2026-11-30T15:59:38.153Z",
+      "sha256": "585a9d31955af558af69a8035f431c302230542fe2a5ee251df7d4e9ecad86af",
+      "size": 882758,
+      "file": "r/01a185c2-0d9b-731a-b017-c5061b5bbe2a/0.1.3.zip",
+      "settings": {
+        "file": "s/01a185c2-0d9b-731a-b017-c5061b5bbe2a/0.1.3.html",
         "size": 41143,
         "sha256": "05dc58fa7546b24f22579bc349f634162b22b9d0867a186289c8e5bcd268de1e"
       }
