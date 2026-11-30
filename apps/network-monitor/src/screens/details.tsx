@@ -155,7 +155,7 @@ function SunDetail() {
 function ClockDetail() {
   const zone = useZoneContext();
   const now = useNow(zone, 1000);
-  if (!now || !zone) return <Head icon="clock" color={SCENE.clock.accent}>Waiting for the phone's time</Head>;
+  if (!now || !zone) return <Head icon="clock" color={SCENE.clock.accent}>Waiting for the phone’s time</Head>;
   const t = partsIn(now, zone);
   const start = Date.UTC(t.year, 0, 1);
   const today = Date.UTC(t.year, t.month - 1, t.day);
@@ -201,7 +201,7 @@ function ClockDetail() {
 function CalendarDetail() {
   const zone = useZoneContext();
   const now = useNow(zone, 60_000);
-  if (!now || !zone) return <Head icon="calendar" color={SCENE.calendar.accent}>Waiting for the phone's date</Head>;
+  if (!now || !zone) return <Head icon="calendar" color={SCENE.calendar.accent}>Waiting for the phone’s date</Head>;
   const t = partsIn(now, zone);
   const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m - 1, d));
   const first = utc(t.year, t.month, 1);
@@ -464,7 +464,7 @@ function ClaudeDetail({ t }: { t: DeviceTelemetry }) {
               <Stat label="Today" value={tokens(total)} />
               <Stat label="Checked" value={ago < 1 ? 'just now' : `${ago}m ago`} />
             </div>
-            <div className="font-mono text-[0.625rem] leading-snug text-dim">From your Claude account, as Claude Code's /usage shows it.</div>
+            <div className="font-mono text-[0.625rem] leading-snug text-dim">From your Claude account, as Claude Code’s /usage shows it.</div>
           </Panel>
         ) : s ? (
           <Panel className="flex flex-1 flex-col gap-2.5">

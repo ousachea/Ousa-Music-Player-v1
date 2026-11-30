@@ -31,7 +31,7 @@ export const TopBar = memo(function TopBar({
       <button
         aria-label="more"
         onClick={onMore}
-        className={`-mr-2 grid h-9 w-9 place-items-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 ${
+        className={`hit -mr-2 grid h-9 w-9 place-items-center rounded-full transition-[background-color,transform] duration-150 active:scale-90 ${
           moreOpen ? 'bg-white/14 text-off-white' : 'text-soft active:bg-white/10'
         }`}>
         <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

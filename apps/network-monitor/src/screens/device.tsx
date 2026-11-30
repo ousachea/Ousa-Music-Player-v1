@@ -420,7 +420,7 @@ export const Storage = memo(function Storage({ entry, caps, fmt }: DeviceProps) 
   useWheelScroll(list);
   if (!caps.storage || !drives || drives.length === 0) return <NoData entry={entry} what="Storage" />;
   return (
-    <div ref={list} data-scroll className={`grid h-full auto-rows-min gap-3 overflow-y-auto [scrollbar-width:none] ${upright ? 'grid-cols-1' : 'grid-cols-2'}`}>
+    <div ref={list} data-scroll className={`edge-fade grid h-full auto-rows-min gap-3 overflow-y-auto [scrollbar-width:none] ${upright ? 'grid-cols-1' : 'grid-cols-2'}`}>
       {drives.map(d => (
         <StorageCard key={d.id} drive={d} temp={fmt.temp(d.temperature)} />
       ))}
@@ -561,7 +561,7 @@ export const Processes = memo(function Processes({
         </div>
         <Label>Trend</Label>
       </div>
-      <div ref={list} data-scroll className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
+      <div ref={list} data-scroll className="edge-fade min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]">
         {sorted.map((p, i) => {
           const color = PROCESS_COLORS[i % PROCESS_COLORS.length];
           const value = share(p);

@@ -150,7 +150,7 @@ export const ClockWidget = memo(function ClockWidget() {
   const { clockStyle } = useSettings();
   const now = useNow(zone, 1000);
 
-  let face: ReactNode = <Caption>Waiting for the phone's time</Caption>;
+  let face: ReactNode = <Caption>Waiting for the phone’s time</Caption>;
   if (now && zone) {
     const t = partsIn(now, zone);
     const twelve = hour12(zone);
@@ -237,7 +237,7 @@ export const CalendarWidget = memo(function CalendarWidget() {
   const { calendarView } = useSettings();
   const now = useNow(zone, 30_000);
 
-  let body: ReactNode = <Caption>Waiting for the phone's date</Caption>;
+  let body: ReactNode = <Caption>Waiting for the phone’s date</Caption>;
   let title = 'Calendar';
   if (now && zone) {
     const t = partsIn(now, zone);

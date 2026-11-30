@@ -41,7 +41,7 @@ export const Devices = memo(function Devices({
   return (
     <div className="flex h-full flex-col gap-2">
       <Label>Devices · turn to choose, press or tap to show</Label>
-      <div ref={list} data-scroll className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto [scrollbar-width:none]">
+      <div ref={list} data-scroll className="edge-fade flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto [scrollbar-width:none]">
         {ids.map((id, i) => {
           const d = state.devices[id];
           return <DeviceCard key={id} info={d.info} online={d.online} selected={id === selected} focused={i === focus} onPick={() => onPick(id)} />;
@@ -151,7 +151,7 @@ export const SettingsScreen = memo(function SettingsScreen({
     list.current?.querySelector(`[data-focus="${focus}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [focus]);
   return (
-    <div ref={list} data-scroll className="flex h-full flex-col gap-1.5 overflow-y-auto [scrollbar-width:none]">
+    <div ref={list} data-scroll className="edge-fade flex h-full flex-col gap-1.5 overflow-y-auto [scrollbar-width:none]">
       {ROWS.map((row, i) => (
         <div key={row.key} data-focus={i} className={`flex items-center gap-4 rounded-[var(--panel-radius)] px-4 py-2.5 ${i === focus ? 'bg-white/10' : 'bg-white/[0.045]'}`}>
           <div className="min-w-0 flex-1">
@@ -235,7 +235,7 @@ export const Debug = memo(function Debug({
         <Field label="Devices" value={String(state.order.length)} />
         {state.lastError && <Field label="Last error" value={state.lastError} />}
       </div>
-      <div ref={view} data-scroll className="min-h-0 flex-1 overflow-y-auto rounded-[var(--panel-radius)] bg-black/60 px-3 py-2 ring-1 ring-white/8 [scrollbar-width:none]">
+      <div ref={view} data-scroll className="edge-fade min-h-0 flex-1 overflow-y-auto rounded-[var(--panel-radius)] bg-black/60 px-3 py-2 ring-1 ring-white/8 [scrollbar-width:none]">
         <pre className="font-mono text-[0.75rem] leading-snug whitespace-pre-wrap text-soft">{json}</pre>
       </div>
     </div>

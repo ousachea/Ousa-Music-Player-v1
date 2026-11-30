@@ -1,5 +1,9 @@
 # O-System Monitor
 
+## 0.4.6
+
+Swiping between home pages moves them with your finger, with a little resistance past the first and last page. Lists fade at their edges, and the settings button answers a full fingertip. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.4.5
 
 Bigger icon: the ring and its glyph now fill the tile.

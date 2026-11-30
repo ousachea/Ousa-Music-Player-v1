@@ -337,6 +337,8 @@ function Pager({ pages, upright }: { pages: ReactNode[]; upright: boolean }) {
   }, [at]);
   atRef.current = at;
   const from = useRef<number | null>(null);
+  // the row of pages, so a swipe can carry it with the finger before the page turns
+  const track = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     takeWheel({
@@ -359,17 +361,33 @@ function Pager({ pages, upright }: { pages: ReactNode[]; upright: boolean }) {
   const down = (e: PointerEvent<HTMLDivElement>) => {
     from.current = toLayout(e.clientX, e.clientY, rotate).x;
   };
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const el = track.current;
+    if (from.current === null || !el) return;
+    const dx = toLayout(e.clientX, e.clientY, rotate).x - from.current;
+    // past the first or last page there is nowhere to go, so it pulls against a rubber band
+    const edge = (dx > 0 && at === 0) || (dx < 0 && at === count - 1);
+    el.style.transition = 'none';
+    el.style.translate = Math.abs(dx) < 8 ? '' : `${edge ? dx * 0.3 : dx}px 0`;
+  };
+  // the release eases from under the finger to the page, rather than jumping back first
+  const settle = () => {
+    if (!track.current) return;
+    track.current.style.transition = 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1), translate 500ms cubic-bezier(0.22, 1, 0.36, 1)';
+    track.current.style.translate = '';
+  };
   const up = (e: PointerEvent<HTMLDivElement>) => {
     if (from.current === null) return;
     const dx = toLayout(e.clientX, e.clientY, rotate).x - from.current;
     from.current = null;
+    settle();
     if (Math.abs(dx) < SWIPE_PX) return;
     setPage(p => Math.min(count - 1, Math.max(0, Math.min(p, count - 1) + (dx < 0 ? 1 : -1))));
   };
 
   return (
-    <div data-scroll className="relative h-full overflow-hidden" onPointerDown={down} onPointerUp={up} onPointerCancel={() => (from.current = null)}>
-      <div className={`flex transition-transform duration-500 h-full ease-[cubic-bezier(0.22,1,0.36,1)]`} style={{ transform: `translateX(-${at * 100}%)` }}>
+    <div data-scroll className="relative h-full overflow-hidden" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => ((from.current = null), settle())}>
+      <div ref={track} className={`flex transition-transform duration-500 h-full ease-[cubic-bezier(0.22,1,0.36,1)]`} style={{ transform: `translateX(-${at * 100}%)` }}>
         {pages.map((tiles, i) =>
           Array.isArray(tiles) ? (
             <div key={i} className={`grid h-full w-full shrink-0 gap-3 pr-px ${upright ? 'grid-cols-2 grid-rows-3' : 'grid-cols-3 grid-rows-2'}`}>
