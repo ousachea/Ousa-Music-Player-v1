@@ -43,6 +43,27 @@ test('a desktop names its player inside the uri', () => {
   expect(isSpoken(state({ uri: 'system:spotify:5' }), null, 'auto')).toBe(false);
 });
 
+test('a browser tab is known by the show naming itself a podcast', () => {
+  const tab = 'system:firefox.instance_1_91:-1287911584';
+  expect(isSpoken(state({ uri: tab, artist: 'Accidental Tech Podcast' }), null, 'auto')).toBe(true);
+  expect(isSpoken(state({ uri: tab, artist: 'Someone', album: 'The Daily Podcasts' }), null, 'auto')).toBe(true);
+  const short = state({ uri: tab, title: 'A song', artist: 'Eric Parker', durationMs: 214_000 });
+  expect(isSpoken(short, null, 'auto')).toBe(false);
+  // a word that only starts the same is not one
+  expect(isSpoken(state({ uri: tab, artist: 'Podcastle Band' }), null, 'auto')).toBe(false);
+});
+
+test('a long browser tab is taken for a show, a long song from a music app is not', () => {
+  const video = { title: 'The truth about Free VPNs', artist: 'Eric Parker', durationMs: 1_869_000 };
+  expect(isSpoken(state({ uri: 'system:firefox.instance_1_91:-2025044964', ...video }), null, 'auto')).toBe(true);
+  expect(isSpoken(state({ uri: 'system:com.google.Chrome:1', ...video }), null, 'auto')).toBe(true);
+  expect(isSpoken(state({ uri: 'system:sidra:1', ...video }), null, 'auto')).toBe(false);
+  const safari: SourceApp = { bundle: 'com.apple.mobilesafari', name: 'Safari', source: 'iap2' };
+  expect(isSpoken(state({ persistentId: 'iap2:track:9', ...video }), safari, 'auto')).toBe(true);
+  const shortTab = state({ uri: 'system:firefox.instance_1_91:1', ...video, durationMs: 1_100_000 });
+  expect(isSpoken(shortTab, null, 'auto')).toBe(false);
+});
+
 test('an app named on a playback update counts only for its own source', () => {
   const overcast: SourceApp = { bundle: 'fm.overcast.overcast', name: 'Overcast', source: 'iap2' };
   expect(isSpoken(state({ persistentId: 'iap2:track:9' }), overcast, 'auto')).toBe(true);

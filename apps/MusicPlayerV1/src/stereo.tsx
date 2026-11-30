@@ -1,9 +1,11 @@
 // a car head unit's dot matrix lcd across the whole screen, reading out the track a character cell at a
 // time the way the real ones scroll, with the transport drawn on the glass in the same dots
-import { memo, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import type { Accent } from './artwork-color';
 import type { ClockParts } from './clock';
+import { AHEAD_MS, BACK_MS } from './podcast';
+import { SkipMode } from './style-kit';
 
 export type Glow = 'album' | 'rainbow' | 'ice' | 'amber' | 'red' | 'green' | 'white';
 
@@ -416,6 +418,7 @@ export function Stereo({
   const color = day ? `color-mix(in oklab, ${lit} 58%, #0b0d0f)` : lit;
   const paper = day ? '#dde2da' : '#030405';
   const [page, setPage] = useState<Page>('artist');
+  const skip = useContext(SkipMode);
   const frame = useId().replace(/[^a-zA-Z0-9]/g, '');
   const glass = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -509,14 +512,22 @@ export function Stereo({
         {/* the transport is drawn on the glass in the same dots as everything else */}
         {showTransport && (
           <div className="flex h-14 items-stretch">
-            <Control label="previous" onClick={onPrev}>
-              <Bitmap rows={PREV} pitch={keyPitch} color={color} />
+            <Control label={skip ? 'back 15 seconds' : 'previous'} onClick={onPrev}>
+              {skip ? (
+                <Label text={`-${BACK_MS / 1000}`} pitch={keyPitch * 0.75} color={color} />
+              ) : (
+                <Bitmap rows={PREV} pitch={keyPitch} color={color} />
+              )}
             </Control>
             <Control label={playing ? 'pause' : 'play'} onClick={onToggle}>
               <Bitmap rows={playing ? PAUSE : PLAY} pitch={keyPitch} color={color} />
             </Control>
-            <Control label="next" onClick={onNext}>
-              <Bitmap rows={NEXT} pitch={keyPitch} color={color} />
+            <Control label={skip ? 'ahead 30 seconds' : 'next'} onClick={onNext}>
+              {skip ? (
+                <Label text={`+${AHEAD_MS / 1000}`} pitch={keyPitch * 0.75} color={color} />
+              ) : (
+                <Bitmap rows={NEXT} pitch={keyPitch} color={color} />
+              )}
             </Control>
             <Control label="display" onClick={nextPage}>
               <Label text="DISP" pitch={keyPitch * 0.75} color={color} />

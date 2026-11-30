@@ -23,6 +23,17 @@ const SPOKEN_APP = new RegExp(
   'i',
 );
 
+const SHOW_NAME = /\bpodcasts?\b/i;
+// a browser says nothing of what a tab plays, so a long one is taken for a show: a song is almost never this long
+const BROWSER = new RegExp(
+  [
+    'firefox', 'librewolf', 'waterfox', 'floorp', 'chrom', 'brave', 'vivaldi', 'opera', 'msedge', 'microsoft.?edge',
+    'safari', 'thebrowser', 'epiphany', 'falkon',
+  ].join('|'),
+  'i',
+);
+export const LONG_TAB_MS = 20 * 60_000;
+
 // the text before the first colon, iap2, spotify or system, which tells one source's items from another's
 export function sourceOf(id: string | null | undefined) {
   if (!id) return null;
@@ -38,10 +49,15 @@ export function isSpoken(state: PlayerState | null, app: SourceApp | null, pref:
   if (track.mediaTypes?.some(t => t === 'podcast' || t === 'audioBook')) return true;
   const ids = [track.uri, track.persistentId, state.context?.uri];
   if (ids.some(id => id && SPOKEN_URI.test(id))) return true;
-  const player = ids.map(id => id && SYSTEM_URI.exec(id)?.[1]).find(Boolean);
-  if (player && SPOKEN_APP.test(player)) return true;
   const here = sourceOf(track.persistentId ?? track.uri);
-  if (app && app.source === here && [app.bundle, app.name].some(n => n && SPOKEN_APP.test(n))) return true;
+  const players = [
+    ...ids.map(id => (id && SYSTEM_URI.exec(id)?.[1]) || null),
+    ...(app && app.source === here ? [app.bundle, app.name] : []),
+  ].filter((n): n is string => !!n);
+  if (players.some(n => SPOKEN_APP.test(n))) return true;
+  // a browser tab names no app and no media type, but a show nearly always calls itself one
+  if ([track.artist, track.album, track.albumArtist].some(n => n && SHOW_NAME.test(n))) return true;
+  if (players.some(n => BROWSER.test(n)) && (track.durationMs ?? 0) > LONG_TAB_MS) return true;
   return false;
 }
 
