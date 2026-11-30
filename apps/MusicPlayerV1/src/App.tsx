@@ -292,12 +292,19 @@ export default function App() {
   const playback = state?.playback ?? null;
   const artworkId = track?.artworkId ?? null;
   const playing = playback?.state === 'playing';
-  const duration = track?.durationMs ?? 0;
+  // a browser can drop a video's length partway through, so the last one it gave for this item stands in
+  const lengthSeen = useRef<{ key: string; ms: number } | null>(null);
+  const trackKey = track?.persistentId ?? track?.uri ?? track?.title ?? null;
+  if (trackKey && track?.durationMs) lengthSeen.current = { key: trackKey, ms: track.durationMs };
+  const duration = track?.durationMs || (trackKey && lengthSeen.current?.key === trackKey ? lengthSeen.current.ms : 0);
+  const measured = state?.track && duration && !state.track.durationMs
+    ? { ...state, track: { ...state.track, durationMs: duration } }
+    : state;
   // the song catalogue only ever finds the wrong cover for an episode, whatever the controls are set to
-  const episode = isSpoken(state, sourceApp, 'auto');
+  const episode = isSpoken(measured, sourceApp, 'auto');
   // a source that refuses absolute seeks, or a stream with no length, can only skip
   const spoken =
-    isSpoken(state, sourceApp, prefs.podcast) && duration > 0 && playback?.setElapsedTimeAvailable !== false;
+    isSpoken(measured, sourceApp, prefs.podcast) && duration > 0 && playback?.setElapsedTimeAvailable !== false;
   const speed = state?.options.speed ?? 1;
 
   // the phone's own heart for the song, kept in step with a like made anywhere else
