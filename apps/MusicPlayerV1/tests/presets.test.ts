@@ -18,6 +18,9 @@ test('the new settings reject what they do not offer', () => {
   expect(apply(base, 'idleOff', '7').idleOff).toBe(0);
   expect(apply(base, 'presets', 'favourites').presets).toBe('favourites');
   expect(apply(base, 'presets', 'junk').presets).toBe('transport');
+  expect(apply(base, 'podcast', 'always').podcast).toBe('always');
+  expect(apply(base, 'podcast', 'off').podcast).toBe('off');
+  expect(apply(base, 'podcast', 'junk').podcast).toBe('auto');
 });
 
 test('a bare id becomes a playable uri, a uri stays as it is', () => {
