@@ -146,7 +146,7 @@ export function CoverFlow({
         aria-label={playing ? 'pause' : 'play'}
         onClick={onToggle}
         className={`transition active:scale-90 ${large ? 'grid h-[72px] w-[72px] place-items-center rounded-full bg-white text-black shadow-[0_10px_30px_rgba(0,0,0,0.5)]' : 'p-1'}`}>
-        <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+        <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
           <Glyph d={playing ? PAUSE : PLAY} className={large ? 'h-8 w-8' : 'h-9 w-9'} />
         </span>
       </button>

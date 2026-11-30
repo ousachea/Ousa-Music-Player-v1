@@ -471,7 +471,7 @@ export function Stereo({
           </div>
           {/* turned on its side the row is too narrow for the meter and the clock both, and the clock wins */}
           {!upright && (
-            <button aria-label="next display colour" onClick={onGlow} className="flex flex-1 justify-center transition-transform duration-150 active:scale-95">
+            <button aria-label="next display colour" onClick={onGlow} className="flex flex-1 justify-center transition-transform duration-150 active:scale-[0.97]">
               <Spectrum bars={16} playing={playing} motion={motion} color={color} height={7 * top} />
             </button>
           )}
@@ -479,7 +479,7 @@ export function Stereo({
           <button
             aria-label={day ? 'dark display' : 'light display'}
             onClick={onDayNight}
-            className="-m-2 flex shrink-0 items-start justify-end gap-2 p-2 transition-transform duration-150 active:scale-95">
+            className="-m-2 flex shrink-0 items-start justify-end gap-2 p-2 transition-transform duration-150 active:scale-[0.97]">
             {wallClock && (
               <>
                 {wallClock.dayPeriod && (

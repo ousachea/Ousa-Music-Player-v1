@@ -59,7 +59,7 @@
   --color-rule: color-mix(in srgb, var(--color-fg) 10%, transparent);
   --color-rule-strong: color-mix(in srgb, var(--color-fg) 15%, transparent);
   --color-edge: color-mix(in srgb, var(--color-fg) 25%, transparent);
-  --color-dim: color-mix(in srgb, var(--color-fg) 35%, transparent);
+  --color-dim: color-mix(in srgb, var(--color-fg) 50%, transparent);
   --color-soft: color-mix(in srgb, var(--color-fg) 55%, transparent);
   --color-near: color-mix(in srgb, var(--color-fg) 80%, transparent);
 
@@ -95,6 +95,16 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --animate-pop: pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* an icon trading places with another comes up out of a slight blur, so the two read as one control changing */
+  --animate-swap: swap 200ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @keyframes swap {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+      filter: blur(3px);
+    }
+  }
   --animate-sheen: sheen 2.4s ease-in-out infinite;
   --animate-halo: halo 2.4s ease-out infinite;
 
@@ -606,6 +616,84 @@ img {
   animation: sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* overlays leave the way they came in, a fifth quicker than they arrived */
+@keyframes sheet-up-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+[data-leaving] > .sheet-up {
+  animation: sheet-up-out 0.21s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes sheet-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+.sheet-down {
+  animation: sheet-down 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sheet-down-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+.sheet-down[data-leaving] {
+  animation: sheet-down-out 0.21s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.scrim-in {
+  animation: scrim-in 0.26s ease-out both;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+[data-leaving] > .scrim-in {
+  animation: fade-out 0.21s ease-in both;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(-10px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.toast-in {
+  animation: toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes toast-out {
+  to {
+    transform: translateY(-10px) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.toast-in[data-leaving] {
+  animation: toast-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* a list fades out at its edges rather than cutting a row in half */
+.edge-fade {
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+
 /* the sung part of a lyric line sweeps to the end of it in one run rather than a step per tick */
 @keyframes lyric-fill {
   from {
@@ -638,6 +726,10 @@ img {
 }
 
 /* animations off means the tap hints hold still too */
-[data-motion='off'] .animate-hint {
+[data-motion='off'] :is(.animate-hint, .sheet-up, .sheet-down, .scrim-in, .toast-in, .animate-swap) {
   animation: none;
+}
+
+[data-leaving] {
+  pointer-events: none;
 }

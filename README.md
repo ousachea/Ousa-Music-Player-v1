@@ -57,6 +57,10 @@ record or disc. Anything you can tap to change a style's look, such as the recor
 slider, the tape-design key and the Polaroid's photo, lights up for a moment every so often so it gets found.
 In Cover, CD, Flow, Pocket and Poster a long song title shrinks to fit rather than being cut off.
 
+Swiping left or right to skip moves the player with your finger, and it stretches against a little resistance
+once you've dragged far enough to skip. Let go short of that and it springs back without skipping. Dragging a seek bar
+never skips a track.
+
 ### 1. Cover
 
 ![Cover style](apps/MusicPlayerV1/screenshots/01-cover.jpg)
@@ -352,7 +356,7 @@ panel fills the width as a square with everything else stacked under it.
 ![The queue](docs/music-player/queue.jpg)
 
 Swipe up from the bottom edge for the phone's queue: what's playing, what's next and what just
-played. Tap a row to skip to it. Swipe down or press Back to close.
+played. Tap a row to skip to it. Swipe down or press Back to close; the queue slides back down the way it came.
 
 An iPhone shares where you are in the list (song 13 of 73, say) but not the songs in it, so with one the
 queue shows that position and what has played rather than what is coming up.
@@ -364,7 +368,7 @@ off, after which the music pauses and the screen goes dark, and **Library** open
 ### Your library
 
 Pull down from the top edge, tap **Library** in the queue, or tap **Browse your library** when nothing is
-playing. The library and liking need Spotify linked in the bridgething app on your phone. **Liked** lists what you have saved, **Browse** walks your playlists and folders, and **Search**
+playing. It drops in from the top and slides back up when it closes. The library and liking need Spotify linked in the bridgething app on your phone. **Liked** lists what you have saved, **Browse** walks your playlists and folders, and **Search**
 has an on-screen keyboard; on a Car Thing with voice turned on, hold the mic and say what to play. Tap
 anything to play it. The wheel scrolls, Back steps out of a folder and then closes.
 

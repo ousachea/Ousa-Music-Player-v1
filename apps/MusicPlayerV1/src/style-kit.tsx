@@ -1,6 +1,6 @@
 // what every newer style is handed. the clock and the seek bar come in as render functions so the styles reuse the
 // player's own, which live in App, without importing App back
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import type { Accent } from './artwork-color';
 
@@ -48,10 +48,22 @@ const PLAY = 'M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 
 const PAUSE = 'M7 5h3.2v14H7zM13.8 5H17v14h-3.2z';
 const NEXT = 'M5 6.2v11.6a.8.8 0 0 0 1.2.7l8.3-5.8a.8.8 0 0 0 0-1.4L6.2 5.5a.8.8 0 0 0-1.2.7zM16 5.5h2.6v13H16z';
 
+// keeps an overlay mounted through its exit animation; `leaving` is set for that last stretch
+export function useExit(open: boolean, ms = 210) {
+  const [kept, setKept] = useState(open);
+  useEffect(() => {
+    if (open) return void setKept(true);
+    const t = setTimeout(() => setKept(false), ms);
+    return () => clearTimeout(t);
+  }, [open, ms]);
+  return { mounted: open || kept, leaving: !open && kept };
+}
+
 function Icon({ d, className }: { d: string; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <path d={d} />
+      {/* the triangle's ink sits right of centre, so it is pulled back with a hair of optical lead */}
+      <path d={d} transform={d === PLAY ? 'translate(-1.4 0)' : undefined} />
     </svg>
   );
 }
@@ -106,7 +118,7 @@ export function Transport({
         aria-label={playing ? 'pause' : 'play'}
         onClick={onToggle}
         className={`grid place-items-center transition active:scale-90 ${play ?? 'p-2'}`}>
-        <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+        <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
           <Icon d={playing ? PAUSE : PLAY} className={icon} />
         </span>
       </button>

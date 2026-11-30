@@ -69,11 +69,13 @@ export function LibrarySheet({
   accent,
   onClose,
   onPlay,
+  leaving,
 }: {
   client: BridgethingClient;
   accent: Accent | null;
   onClose: () => void;
   onPlay: (row: Row) => void;
+  leaving?: boolean;
 }) {
   const tint = accent?.fill ?? '#efefef';
   const ink = accent?.ink ?? '#060809';
@@ -169,7 +171,7 @@ export function LibrarySheet({
   };
 
   return (
-    <div className="absolute inset-0 z-20 flex flex-col bg-screen">
+    <div className="sheet-down absolute inset-0 z-20 flex flex-col bg-screen" data-leaving={leaving || undefined}>
       <div className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-2">
         {(['Liked', 'Browse', 'Search'] as Tab[]).map(name => {
           const on = name === tab;
@@ -179,7 +181,7 @@ export function LibrarySheet({
               aria-pressed={on}
               onClick={() => setTab(name)}
               style={on ? { backgroundColor: tint, color: ink } : undefined}
-              className={`min-h-11 rounded-full px-5 text-row-lg font-semibold transition active:scale-95 ${on ? '' : 'bg-white/8 text-near'}`}>
+              className={`min-h-11 rounded-full px-5 text-row-lg font-semibold transition active:scale-[0.97] ${on ? '' : 'bg-white/8 text-near'}`}>
               {name}
             </button>
           );
@@ -190,7 +192,7 @@ export function LibrarySheet({
         <button
           onClick={back}
           aria-label={tab === 'Browse' && trail.length > 1 ? 'Back' : 'Close'}
-          className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/8 text-near transition active:scale-95">
+          className="ml-auto grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/8 text-near transition active:scale-[0.97]">
           {tab === 'Browse' && trail.length > 1 ? '‹' : '✕'}
         </button>
       </div>
@@ -209,13 +211,13 @@ export function LibrarySheet({
         />
       )}
 
-      <div ref={list} data-library-list className="min-h-0 flex-1 overflow-y-auto px-4 pb-3 [scrollbar-width:none]">
+      <div ref={list} data-library-list className="edge-fade min-h-0 flex-1 overflow-y-auto px-4 pb-3 [scrollbar-width:none]">
         {unlinked && (
           <p className="py-8 text-center text-title text-dim">
             The library needs Spotify linked in the bridgething app on your phone.
           </p>
         )}
-        {!unlinked && shown.rows === null && <p className="py-8 text-center text-hint text-dim">Asking the phone...</p>}
+        {!unlinked && shown.rows === null && <p className="py-8 text-center text-hint text-dim">Asking the phone…</p>}
         {!unlinked && shown.error && <p className="py-8 text-center text-title text-dim">{shown.error}</p>}
         {!unlinked && shown.rows?.length === 0 && !shown.error && (
           <p className="py-8 text-center text-hint text-dim">
@@ -226,7 +228,7 @@ export function LibrarySheet({
           <button
             key={row.key}
             onClick={() => pick(row)}
-            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left transition active:scale-[0.99] active:bg-white/8">
+            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-1 py-1.5 text-left transition active:scale-[0.97] active:bg-white/8">
             <div className={`h-11 w-11 shrink-0 overflow-hidden bg-white/8 ring-1 ring-white/10 ${row.kind === 'artist' ? 'rounded-full' : 'rounded-md'}`}>
               {row.artworkId && thumbs[row.artworkId] ? <img src={thumbs[row.artworkId]} alt="" className="h-full w-full object-cover" /> : null}
             </div>
@@ -296,7 +298,7 @@ function SearchBar({
       <button
         onClick={onType}
         className="flex min-h-11 min-w-0 flex-1 items-center rounded-full bg-white/8 px-4 text-left text-title text-near">
-        <span className="truncate">{listening ? (phase === 'listening' ? 'Listening...' : 'Thinking...') : query || <span className="text-dim">Search Spotify</span>}</span>
+        <span className="truncate">{listening ? (phase === 'listening' ? 'Listening…' : 'Thinking…') : query || <span className="text-dim">Search Spotify</span>}</span>
         {typing && !listening && <span className="ml-0.5 h-5 w-[2px] animate-pulse" style={{ backgroundColor: tint }} />}
       </button>
       {voice && (
@@ -305,7 +307,7 @@ function SearchBar({
           onPointerDown={() => client.voice.pushToTalk().catch(() => {})}
           onPointerUp={() => client.voice.release().catch(() => {})}
           onPointerLeave={() => listening && client.voice.release().catch(() => {})}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition active:scale-95"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full transition active:scale-[0.97]"
           style={{ backgroundColor: listening ? tint : 'rgba(255,255,255,0.08)' }}>
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke={listening ? '#060809' : tint} strokeWidth="2" strokeLinecap="round">
             <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -332,7 +334,7 @@ export function Keyboard({
   onDelete: () => void;
   onEnter: () => void;
 }) {
-  const key = 'grid h-11 place-items-center rounded-lg bg-white/10 text-title text-near transition active:scale-95 active:bg-white/25';
+  const key = 'grid h-11 place-items-center rounded-lg bg-white/10 text-title text-near transition active:scale-[0.97] active:bg-white/25';
   return (
     <div className="flex shrink-0 flex-col gap-1.5 bg-black/40 px-3 py-2">
       {ROWS.map((row, i) => (

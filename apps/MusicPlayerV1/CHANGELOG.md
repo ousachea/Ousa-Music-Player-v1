@@ -1,5 +1,13 @@
 # O-Music Player
 
+## 0.51.2
+
+The queue and the library slide back the way they came when they close, and the short messages at the top fade away instead of vanishing. The library now drops in from the top edge you pull it from.
+
+Swiping to skip moves the player with your finger, with a little resistance past the point where it skips, and it springs back if you let go short of that. Dragging a seek bar no longer counts as a swipe, so it can no longer skip a track by accident.
+
+Dim text such as hints and row subtitles is brighter and easier to read at a glance. Play and pause trade places with a quick soft-focus change, long titles break into more even lines, the queue and library lists fade at their edges, buttons press in more gently, and the Shuffle, Repeat and Sleep chips are bigger to tap.
+
 ## 0.51.1
 
 The store listing now shows twenty-one of the player styles: Cover, then the artwork, records and tapes, devices, road and screens, and signs and paper styles, four to a screenshot.

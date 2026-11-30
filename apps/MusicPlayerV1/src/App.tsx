@@ -48,7 +48,7 @@ import { Terminal } from './terminal';
 import { Ticket } from './ticket';
 import { Tuner } from './tuner';
 import { Typewriter } from './typewriter';
-import { ButtonLook, Transport, type StyleProps } from './style-kit';
+import { ButtonLook, Transport, useExit, type StyleProps } from './style-kit';
 import { version } from '../public/manifest.json';
 import { POCKET_BODIES, Pocket } from './pocket';
 import { GLOWS, PixelNote, Stereo, glowColor } from './stereo';
@@ -181,6 +181,8 @@ export default function App() {
   // the settings open on the general page; a style's own settings are a page of their own under it
   const [sheet, setSheet] = useState(false);
   const [library, setLibrary] = useState(false);
+  const queueExit = useExit(sheet, prefs.motion ? 210 : 0);
+  const libraryExit = useExit(library, prefs.motion ? 210 : 0);
   const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flash = useCallback((text: string) => {
@@ -485,6 +487,8 @@ export default function App() {
   // the daemon owns the step size and the clamping, and its level cannot be read back, so nudge rather than compute one
   const detents = useRef(0);
   const swipeFrom = useRef<{ x: number; y: number; inList: boolean } | null>(null);
+  // the player itself, so a swipe can carry it with the finger before the skip lands
+  const swipeEl = useRef<HTMLDivElement>(null);
 
   // lines away from the one being sung, while the wheel is being used to read ahead or back
   const [browse, setBrowse] = useState(0);
@@ -644,10 +648,30 @@ export default function App() {
       if (target?.closest('[data-no-swipe]')) return void (swipeFrom.current = null);
       swipeFrom.current = { x: e.clientX, y: e.clientY, inList: !!target?.closest('[data-queue-list]') };
     };
+    // 0 springs the player back to rest; anything else pins it under the finger with no easing
+    const follow = (px: number) => {
+      const el = swipeEl.current;
+      if (!el) return;
+      el.style.transition = px ? 'none' : 'translate 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.translate = px ? `${px}px 0` : '';
+    };
+    const onMove = (e: globalThis.PointerEvent) => {
+      const from = swipeFrom.current;
+      if (!from || from.inList || sheet || !prefs.motion) return;
+      const start = toLayout(from.x, from.y, prefs.rotate);
+      const now = toLayout(e.clientX, e.clientY, prefs.rotate);
+      const dx = now.x - start.x;
+      // a few pixels of slack, so a tap on a button never nudges the player
+      if (Math.abs(dx) < 8 || Math.abs(now.y - start.y) > Math.abs(dx)) return follow(0);
+      // the player rides the finger up to the skip point, then pulls against a rubber band past it
+      const over = Math.abs(dx) - SWIPE_MIN_PX;
+      follow(Math.sign(dx) * (over > 0 ? SWIPE_MIN_PX + over * 0.3 : Math.abs(dx)));
+    };
     const onUp = (e: globalThis.PointerEvent) => {
       const from = swipeFrom.current;
       if (!from) return;
       swipeFrom.current = null;
+      follow(0);
       const start = toLayout(from.x, from.y, prefs.rotate);
       const end = toLayout(e.clientX, e.clientY, prefs.rotate);
       const dx = end.x - start.x;
@@ -686,8 +710,10 @@ export default function App() {
     window.addEventListener('keyup', onKeyUp);
     const onCancel = () => {
       swipeFrom.current = null;
+      follow(0);
     };
     window.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
     return () => {
@@ -695,6 +721,7 @@ export default function App() {
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
     };
@@ -705,8 +732,9 @@ export default function App() {
       <Stage rotate={prefs.rotate} dark={dark}>
         <Empty conn={conn} link={link} onLibrary={() => setLibrary(true)} />
         <VolumeHud show={hud} volume={volume} accent={accentOn} />
-        {library && (
+        {libraryExit.mounted && (
           <LibrarySheet
+            leaving={libraryExit.leaving}
             client={client}
             accent={accentOn}
             onClose={() => setLibrary(false)}
@@ -757,6 +785,7 @@ export default function App() {
 
       <div
         key={track.persistentId ?? track.title ?? ''}
+        ref={swipeEl}
         className={`relative h-full w-full ${
           !prefs.motion
             ? ''
@@ -1184,7 +1213,7 @@ export default function App() {
                   <Skip className="h-10 w-10 -scale-x-100" />
                 </Ghost>
                 <Ghost label={playing ? 'pause' : 'play'} tint={accentOn?.fill} onClick={toggle}>
-                  <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+                  <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
                     {playing ? <Pause className="h-11 w-11" /> : <Play className="h-11 w-11" />}
                   </span>
                 </Ghost>
@@ -1238,9 +1267,9 @@ export default function App() {
         <div className="pointer-events-none absolute top-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/75 px-4 py-1.5 text-hint whitespace-nowrap text-off-white backdrop-blur-sm">
           <span className={`h-2 w-2 rounded-full ${held ? 'animate-pulse bg-[#ffb627]' : 'bg-[#ff5c5c]'}`} />
           {conn !== 'open'
-            ? 'Car Thing reconnecting...'
+            ? 'Car Thing reconnecting…'
             : held
-              ? `Reconnecting to ${link.phone ?? 'your phone'}...`
+              ? `Reconnecting to ${link.phone ?? 'your phone'}…`
               : 'Phone not connected'}
         </div>
       )}
@@ -1267,8 +1296,9 @@ export default function App() {
           }}
         />
       )}
-      {sheet && (
+      {queueExit.mounted && (
         <QueueSheet
+          leaving={queueExit.leaving}
           client={client}
           queue={queue}
           accent={accentOn}
@@ -1314,8 +1344,9 @@ export default function App() {
           onClose={() => setPanel(false)}
         />
       )}
-      {library && (
+      {libraryExit.mounted && (
         <LibrarySheet
+          leaving={libraryExit.leaving}
           client={client}
           accent={accentOn}
           onClose={() => setLibrary(false)}
@@ -1350,6 +1381,7 @@ function QueueSheet({
   position,
   onPick,
   onClose,
+  leaving,
 }: {
   client: BridgethingClient;
   queue: Queue | null;
@@ -1367,6 +1399,7 @@ function QueueSheet({
   position: { index: number; count: number } | null;
   onPick: (index: number) => void;
   onClose: () => void;
+  leaving: boolean;
 }) {
   // the sleep chip counts down, so it needs a tick of its own while a timer runs
   const [, tick] = useState(0);
@@ -1393,8 +1426,8 @@ function QueueSheet({
   );
 
   return (
-    <div className="absolute inset-0 z-10 flex flex-col justify-end">
-      <div className="absolute inset-0 bg-screen/72 backdrop-blur-sm" onClick={onClose} />
+    <div className="absolute inset-0 z-10 flex flex-col justify-end" data-leaving={leaving || undefined}>
+      <div className="scrim-in absolute inset-0 bg-screen/72 backdrop-blur-sm" onClick={onClose} />
 
       <div className="sheet-up relative flex h-[88%] flex-col rounded-t-[22px] bg-screen/97 ring-1 ring-white/10">
         <div className="flex shrink-0 justify-center pt-2 pb-1">
@@ -1441,7 +1474,7 @@ function QueueSheet({
           </div>
         )}
 
-        <div data-queue-list className="min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none]">
+        <div data-queue-list className="edge-fade min-h-0 flex-1 overflow-y-auto px-4 pb-4 [scrollbar-width:none]">
           {!queue && <p className="px-1 py-6 text-center text-hint text-dim">Asking the phone for the queue…</p>}
           {queue && items.length === 0 && (
             <p className="px-1 py-6 text-center text-hint text-dim">
@@ -1717,7 +1750,7 @@ function Panel({
             const i = enumeration.values.indexOf(String(value));
             setPref(key, enumeration.values[(i + 1) % enumeration.values.length]);
           }}
-          className="shrink-0 rounded-full px-5 py-2 text-row font-medium transition active:scale-95"
+          className="shrink-0 rounded-full px-5 py-2 text-row font-medium transition active:scale-[0.97]"
           style={{ backgroundColor: 'rgba(255,255,255,0.10)', color: tint }}>
           {enumeration.labels[Math.max(0, enumeration.values.indexOf(String(value)))]}
         </button>
@@ -1897,7 +1930,7 @@ function Panel({
                   <button
                     onClick={check}
                     disabled={update.kind === 'checking'}
-                    className="shrink-0 rounded-full px-5 py-2 text-row font-medium transition active:scale-95 disabled:opacity-50"
+                    className="shrink-0 rounded-full px-5 py-2 text-row font-medium transition active:scale-[0.97] disabled:opacity-50"
                     style={{ backgroundColor: 'rgba(255,255,255,0.10)', color: tint }}>
                     {update.kind === 'checking' ? 'Checking...' : 'Check'}
                   </button>
@@ -1971,7 +2004,7 @@ function updateLine(state: UpdateState) {
     case 'idle':
       return 'Ask the store whether a newer version is published';
     case 'checking':
-      return 'Asking the store...';
+      return 'Asking the store…';
     case 'current':
       return `Up to date on ${state.version}`;
     case 'behind':
@@ -2007,7 +2040,7 @@ function Segments({
             aria-pressed={on}
             onClick={() => onPick(option)}
             style={on ? { backgroundColor: tint, color: ink } : undefined}
-            className={`rounded-full px-4 py-1.5 text-row font-medium transition duration-200 active:scale-95 ${
+            className={`rounded-full px-4 py-1.5 text-row font-medium transition duration-200 active:scale-[0.97] ${
               on ? '' : 'text-dim'
             }`}>
             {labels[i]}
@@ -2097,7 +2130,7 @@ function StyleGrid({
             onClick={() => onPick(option)}
             style={on ? { backgroundColor: tint, color: ink } : undefined}
             // padded so the longest names stop short of the tile's edge, set a size down under a picture to fit
-            className={`relative flex min-w-0 items-center justify-center rounded-xl px-1.5 text-center font-medium whitespace-nowrap transition duration-200 active:scale-95 ${
+            className={`relative flex min-w-0 items-center justify-center rounded-xl px-1.5 text-center font-medium whitespace-nowrap transition duration-200 active:scale-[0.97] ${
               art ? 'h-16 flex-col gap-1 text-[0.8125rem] leading-tight' : 'h-11 gap-1.5 text-row'
             } ${on ? '' : 'bg-white/10 text-dim'}`}>
             {numbered && <span className="absolute top-1 left-2 font-mono text-[10px] tabular-nums opacity-55">{i + 1}</span>}
@@ -2479,7 +2512,7 @@ function SleeveOut({
         <button
           aria-label="record layout"
           onClick={onLayout}
-          className="absolute top-1/2 left-1/2 grid h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 animate-hint place-items-center rounded-full ring-1 ring-black/40 transition active:scale-95"
+          className="absolute top-1/2 left-1/2 grid h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 animate-hint place-items-center rounded-full ring-1 ring-black/40 transition active:scale-[0.97]"
           style={{ backgroundColor: accent?.fill ?? '#c0453f' }}>
           <span className="h-[13%] w-[13%] rounded-full bg-screen ring-1 ring-black/30" />
         </button>
@@ -2573,7 +2606,7 @@ function Turntable({
         <button
           aria-label="record layout"
           onClick={onLayout}
-          className="absolute top-1/2 left-1/2 h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 animate-hint overflow-hidden rounded-full ring-1 ring-black/40 transition active:scale-95">
+          className="absolute top-1/2 left-1/2 h-[34%] w-[34%] -translate-x-1/2 -translate-y-1/2 animate-hint overflow-hidden rounded-full ring-1 ring-black/40 transition active:scale-[0.97]">
           {artUrl ? (
             <img src={artUrl} alt="" className="h-full w-full scale-[1.6] object-cover" />
           ) : (
@@ -2621,6 +2654,7 @@ function Ticks({
   const pick = (e: PointerEvent<HTMLDivElement>) => onSeek(alongBar(e, rotate));
   return (
     <div
+      data-no-swipe
       className="relative flex h-14 w-full cursor-pointer items-center justify-between"
       onPointerDown={pick}
       onPointerMove={e => e.buttons === 1 && pick(e)}>
@@ -2734,7 +2768,7 @@ function PictureDisc({
           <button
             aria-label="record layout"
             onClick={onLayout}
-            className="absolute top-1/2 left-1/2 h-[36%] w-[36%] -translate-x-1/2 -translate-y-1/2 animate-hint rounded-full bg-[rgba(150,155,162,0.5)] backdrop-blur-sm transition active:scale-95"
+            className="absolute top-1/2 left-1/2 h-[36%] w-[36%] -translate-x-1/2 -translate-y-1/2 animate-hint rounded-full bg-[rgba(150,155,162,0.5)] backdrop-blur-sm transition active:scale-[0.97]"
             style={{ mask: RING, WebkitMask: RING }}
           />
         </div>
@@ -2775,7 +2809,7 @@ function PictureDisc({
               <Skip className="h-5 w-5 -scale-x-100" />
             </Round>
             <Round label={playing ? 'pause' : 'play'} size="h-[4.5rem] w-[4.5rem]" tint={accent?.fill} onClick={onToggle}>
-              <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+              <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
                 {playing ? <Pause className="h-8 w-8" /> : <Play className="h-8 w-8" />}
               </span>
             </Round>
@@ -3109,7 +3143,7 @@ function Poster({
               animationPlayState: playing && motion ? 'running' : 'paused',
             }}
           />
-          <span key={playing ? 'pause' : 'play'} className="relative grid animate-pop place-items-center">
+          <span key={playing ? 'pause' : 'play'} className="relative grid animate-swap place-items-center">
             {playing ? <Pause className="h-9 w-9" /> : <Play className="h-9 w-9" />}
           </span>
         </button>
@@ -3359,7 +3393,7 @@ function Widget({
         <Skip className={small ? 'h-9 w-9 -scale-x-100' : 'h-8 w-8 -scale-x-100'} />
       </Ghost>
       <Ghost label={playing ? 'pause' : 'play'} tint={accent?.fill} onClick={onToggle}>
-        <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+        <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
           {playing ? (
             <Pause className={small ? 'h-10 w-10' : 'h-9 w-9'} />
           ) : (
@@ -3468,6 +3502,7 @@ function VolumeBar({
   const pick = (e: PointerEvent<HTMLDivElement>) => onPick(alongBar(e, rotate));
   return (
     <div
+      data-no-swipe
       className="group -my-3 flex h-6 w-full cursor-pointer items-center py-3"
       onPointerDown={pick}
       onPointerMove={e => e.buttons === 1 && pick(e)}>
@@ -3530,6 +3565,7 @@ function Wave({
   return (
     <div
       ref={box}
+      data-no-swipe
       className="-my-3 flex h-11 w-full min-w-0 flex-1 cursor-pointer items-center py-3"
       onPointerDown={pick}
       onPointerMove={e => e.buttons === 1 && pick(e)}>
@@ -3602,6 +3638,7 @@ function Seek({
   // the drawings only draw; this is what makes them draggable, with room above and below for a finger
   return (
     <div
+      data-no-swipe
       className="-my-3 flex h-11 w-full min-w-0 flex-1 cursor-pointer items-center py-3"
       onPointerDown={pick}
       onPointerMove={e => e.buttons === 1 && pick(e)}>
@@ -3759,6 +3796,7 @@ function Rail({
   const pick = (e: PointerEvent<HTMLDivElement>) => onSeek(alongBar(e, rotate));
   return (
     <div
+      data-no-swipe
       className="group -my-3 flex h-6 w-full cursor-pointer items-center py-3"
       onPointerDown={pick}
       onPointerMove={e => e.buttons === 1 && pick(e)}>
@@ -4031,18 +4069,18 @@ function Tip({
             style={{ backgroundColor: again ? 'transparent' : tint }}>
             {!again && <Tick className="h-3.5 w-3.5 text-screen" />}
           </span>
-          <span className="text-body text-soft">Don't show this again</span>
+          <span className="text-body text-soft">Don’t show this again</span>
         </button>
 
         <div className="mt-5 flex justify-end gap-3">
           <button
             onClick={onKeep}
-            className="rounded-full bg-white/10 px-5 py-2.5 text-row font-medium text-near transition active:scale-95">
+            className="rounded-full bg-white/10 px-5 py-2.5 text-row font-medium text-near transition active:scale-[0.97]">
             Keep them
           </button>
           <button
             onClick={onHide}
-            className="rounded-full px-5 py-2.5 text-row font-medium transition active:scale-95"
+            className="rounded-full px-5 py-2.5 text-row font-medium transition active:scale-[0.97]"
             style={{ backgroundColor: tint, color: '#060809' }}>
             Hide them
           </button>
@@ -4212,7 +4250,7 @@ function Lyrics({
             onClick={onToggle}
             style={{ color: tint }}
             className="absolute bottom-3 left-1/2 z-[3] -translate-x-1/2 p-3 transition-[transform,color] duration-300 ease-spring active:scale-90">
-            <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+            <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
               {playing ? <Pause className="h-9 w-9" /> : <Play className="h-9 w-9" />}
             </span>
           </button>
@@ -4369,7 +4407,7 @@ function Lyrics({
               onClick={onToggle}
               className="grid h-16 w-16 place-items-center rounded-[22px] bg-off-white text-screen shadow-2xl transition-[transform,background-color,color] duration-300 ease-spring active:scale-90"
               style={accent ? { backgroundColor: accent.fill, color: accent.ink } : undefined}>
-              <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+              <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
                 {playing ? <Pause className="h-7 w-7" /> : <Play className="h-7 w-7" />}
               </span>
             </button>
@@ -4649,9 +4687,9 @@ function Dial({
             <button
               aria-label={playing ? 'pause' : 'play'}
               onClick={onToggle}
-              className="grid h-16 w-16 place-items-center rounded-full bg-white shadow-lg transition active:scale-95"
+              className="grid h-16 w-16 place-items-center rounded-full bg-white shadow-lg transition active:scale-[0.97]"
               style={{ color: tint }}>
-              <span key={playing ? 'pause' : 'play'} className="grid animate-pop place-items-center">
+              <span key={playing ? 'pause' : 'play'} className="grid animate-swap place-items-center">
                 {playing ? <Pause className="h-7 w-7" /> : <Play className="h-7 w-7" />}
               </span>
             </button>
@@ -5512,12 +5550,12 @@ function Empty({ conn, link, onLibrary }: { conn: ConnectionState; link: PhoneLi
               : 'Start a track on your phone, or pick one here.'}
         </div>
         {lost && link.phone && (
-          <button onClick={link.reconnect} className="rounded-full bg-white/10 px-6 py-2.5 text-row font-medium text-off-white transition active:scale-95">
+          <button onClick={link.reconnect} className="rounded-full bg-white/10 px-6 py-2.5 text-row font-medium text-off-white transition active:scale-[0.97]">
             Reconnect now
           </button>
         )}
         {conn === 'open' && !lost && (
-          <button onClick={onLibrary} className="min-h-11 rounded-full bg-white/10 px-6 py-2.5 text-row font-medium text-off-white transition active:scale-95">
+          <button onClick={onLibrary} className="min-h-11 rounded-full bg-white/10 px-6 py-2.5 text-row font-medium text-off-white transition active:scale-[0.97]">
             Browse your library
           </button>
         )}
@@ -5533,7 +5571,7 @@ function Chip({ on, tint, onClick, children }: { on: boolean; tint: string; onCl
     <button
       onClick={onClick}
       aria-pressed={on}
-      className={`min-h-10 shrink-0 rounded-full px-3.5 text-hint font-medium transition active:scale-95 ${on ? '' : 'bg-white/8 text-near'}`}
+      className={`min-h-11 shrink-0 rounded-full px-3.5 text-hint font-medium transition active:scale-[0.97] ${on ? '' : 'bg-white/8 text-near'}`}
       style={on ? { backgroundColor: tint, color: '#060809' } : undefined}>
       {children}
     </button>
@@ -5550,13 +5588,18 @@ function Heart({ filled, className, color }: { filled: boolean; className?: stri
 
 // what a multi-press or a hold just did, since none of them show anything of their own
 function Toast({ toast }: { toast: { text: string; n: number } | null }) {
-  if (!toast) return null;
+  // the last message stays readable while it leaves
+  const last = useRef(toast);
+  if (toast) last.current = toast;
+  const { mounted, leaving } = useExit(!!toast, 180);
+  if (!mounted || !last.current) return null;
   return (
     <div
-      key={toast.n}
+      key={last.current.n}
       role="status"
-      className="pointer-events-none absolute top-4 left-1/2 z-40 -translate-x-1/2 rounded-full bg-black/80 px-5 py-2.5 text-title font-medium whitespace-nowrap text-off-white ring-1 ring-white/12 backdrop-blur-md">
-      {toast.text}
+      data-leaving={leaving || undefined}
+      className="toast-in pointer-events-none absolute top-4 left-1/2 z-40 -translate-x-1/2 rounded-full bg-black/80 px-5 py-2.5 text-title font-medium whitespace-nowrap text-off-white ring-1 ring-white/12 backdrop-blur-md">
+      {last.current.text}
     </div>
   );
 }

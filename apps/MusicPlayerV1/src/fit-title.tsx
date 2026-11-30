@@ -31,7 +31,7 @@ export function FitTitle({ text, max, lines, className }: { text: string; max: n
   }, [text, max, lines]);
 
   return (
-    <div ref={box} className={`break-words ${className ?? ''}`} style={{ fontSize: size }}>
+    <div ref={box} className={`break-words text-balance ${className ?? ''}`} style={{ fontSize: size }}>
       {text}
     </div>
   );
