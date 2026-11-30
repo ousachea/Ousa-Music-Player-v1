@@ -1,5 +1,9 @@
 # O-Clock
 
+## 0.6.1
+
+The timer and city lists fade at their edges, and the small switches and colour dots answer a full fingertip. Dim text such as hints and labels is brighter and easier to read at a glance, long headings break into even lines, and buttons press in more gently.
+
 ## 0.6.0
 
 Light mode, switched on from the settings.

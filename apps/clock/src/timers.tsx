@@ -330,7 +330,7 @@ function Bezel(props: Common & { whole: number; finish: string; onStep: (ms: num
     <button
       aria-label={label}
       onClick={onClick}
-      className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full transition active:scale-95"
+      className="grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full transition active:scale-[0.97]"
       style={{ backgroundColor: tone }}>
       {glyph}
     </button>

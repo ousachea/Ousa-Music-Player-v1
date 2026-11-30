@@ -26,7 +26,7 @@ export function Key({
   return (
     <button
       onClick={onClick}
-      className={`rounded-full font-medium transition active:scale-95 ${
+      className={`rounded-full font-medium transition active:scale-[0.97] ${
         small ? 'px-4 py-2 text-hint' : 'px-6 py-3 text-row'
       } ${wide ? 'min-w-32' : ''}`}
       style={{ background: pal ? fill(pal) : 'rgba(255,255,255,0.10)', color: pal ? '#0a0c0e' : '#efefef' }}>

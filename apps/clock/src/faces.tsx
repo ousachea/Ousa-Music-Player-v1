@@ -33,7 +33,7 @@ export function ClockFace({
       className="flex shrink-0 flex-col items-center gap-1 pt-5 text-dim"
       style={{ fontSize: FOOT_SIZE[prefs.size] }}>
       {prefs.date && prefs.style !== 'digital-date' && <span>{parts.date}</span>}
-      {!zone.synced && <span className="opacity-70">waiting for the phone's clock</span>}
+      {!zone.synced && <span className="opacity-70">waiting for the phone’s clock</span>}
     </div>
   ) : null;
 
@@ -439,7 +439,7 @@ function World({
         <span className="font-mono text-eyebrow tracking-[0.22em] text-dim uppercase">Here</span>
         <Digits parts={parts} pal={pal} seconds={false} size="4.5rem" />
         <span className="text-hint text-dim">{parts.date}</span>
-        {!zone.synced && <span className="text-hint text-dim opacity-70">waiting for the phone's clock</span>}
+        {!zone.synced && <span className="text-hint text-dim opacity-70">waiting for the phone’s clock</span>}
       </div>
 
       <div className="flex w-[22rem] shrink-0 flex-col gap-2">

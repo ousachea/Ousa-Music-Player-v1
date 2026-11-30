@@ -374,7 +374,7 @@ function Stopwatch({
         </div>
       </div>
       {laps.length > 0 && (
-        <div className="h-full max-h-[19rem] w-52 shrink-0 self-center overflow-y-auto rounded-2xl bg-white/4 p-3 [scrollbar-width:none]">
+        <div className="edge-fade h-full max-h-[19rem] w-52 shrink-0 self-center overflow-y-auto rounded-2xl bg-white/4 p-3 [scrollbar-width:none]">
           {laps.map((lap, i) => (
             <div key={i} className="flex justify-between border-b border-white/6 py-1.5 font-mono text-hint last:border-0">
               <span className="text-dim">{laps.length - i}</span>
@@ -519,7 +519,7 @@ function Settings({
       role="switch"
       aria-checked={on}
       onClick={onPick}
-      className="relative h-8 w-14 shrink-0 rounded-full transition-colors"
+      className="hit relative h-8 w-14 shrink-0 rounded-full transition-colors"
       style={{ background: on ? fill(pal) : 'rgba(255,255,255,0.16)' }}>
       <span className="absolute top-1 h-6 w-6 rounded-full bg-screen transition-[left]" style={{ left: on ? '28px' : '4px' }} />
     </button>
@@ -577,7 +577,7 @@ function Settings({
         </span>
         <span className="text-hint text-dim">the presets move between screens, the wheel button closes this</span>
       </div>
-      <div className="mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [scrollbar-width:none]">
+      <div className="edge-fade mt-3 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [scrollbar-width:none]">
         {group(rows[view])}
         {group([
           row(
@@ -595,7 +595,7 @@ function Settings({
                   key={k}
                   aria-label={k}
                   onClick={() => setPref('tint', k)}
-                  className="h-8 w-8 rounded-full transition"
+                  className="hit h-8 w-8 rounded-full transition"
                   style={{
                     background: fill(PALETTES[k]),
                     outline: k === prefs.tint ? '2px solid #efefef' : '2px solid transparent',
@@ -649,7 +649,7 @@ function NowPlayingBar({
       <button
         aria-label={now.playing ? 'pause' : 'play'}
         onClick={onToggle}
-        className="max-w-[26rem] min-w-0 truncate rounded-full px-4 py-1.5 text-hint transition active:scale-95"
+        className="max-w-[26rem] min-w-0 truncate rounded-full px-4 py-1.5 text-hint transition active:scale-[0.97]"
         style={{
           color: now.playing ? pal.main : 'rgba(167,173,181,0.7)',
           background: now.playing ? 'rgba(255,255,255,0.07)' : 'transparent',
