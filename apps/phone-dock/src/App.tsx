@@ -231,7 +231,7 @@ export default function App() {
             <div className="min-w-0 flex-1 truncate text-row-lg text-soft">{song ? `♪ ${song}` : ''}</div>
             {!simulating && <span className="h-2.5 w-2.5 rounded-full" style={{ background: GLOW, boxShadow: `0 0 10px ${GLOW}` }} />}
           </header>
-          <div ref={listRef} className="flex-1 overflow-y-auto">
+          <div ref={listRef} className="edge-fade flex-1 overflow-y-auto">
             {notes.map((n, i) => {
               const on = i === sel;
               return (
