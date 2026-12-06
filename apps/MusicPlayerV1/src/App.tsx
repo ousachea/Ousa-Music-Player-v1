@@ -616,8 +616,10 @@ export default function App() {
             else if (count === 2) {
               setPref('transport', prefs.transport ? 'false' : 'true');
               flash(prefs.transport ? 'On-screen buttons hidden' : 'On-screen buttons shown');
-            }
-            else screenOff();
+            } else if (count === 3) {
+              setPref('car', prefs.car ? 'false' : 'true');
+              flash(prefs.car ? 'Desk mode' : 'Car mode');
+            } else screenOff();
           }, DOUBLE_PRESS_MS);
         }
       }
@@ -2090,7 +2092,8 @@ function controlsHelp(favourites: boolean): [string, string][] {
     ['Hold the wheel', 'Like or unlike the song'],
     ['Button under the wheel', 'Settings'],
     ['Press it twice', 'Show or hide the on-screen buttons'],
-    ['Press it three times', 'Screen off; anything wakes it'],
+    ['Press it three times', 'Switch car and desk mode'],
+    ['Press it four times', 'Screen off; anything wakes it'],
     ...(favourites
       ? ([
           ['Press a preset', 'Play what is saved on it'],

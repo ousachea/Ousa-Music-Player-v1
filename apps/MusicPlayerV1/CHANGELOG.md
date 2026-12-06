@@ -1,5 +1,9 @@
 # O-Music Player
 
+## 0.51.5
+
+Triple-press the button under the wheel to switch between Car and Desk mode. Turning the screen off moves to four presses. Double-pressing Mode still switches too.
+
 ## 0.51.4
 
 A Desk / Car switch now sits under About in the settings, so changing mode is one tap away from any page. It replaces the Mode row under Display.

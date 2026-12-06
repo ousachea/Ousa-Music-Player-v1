@@ -59,7 +59,7 @@ In Poster the album line, artist and timer slowly breathe together while a song 
 
 In Cover, CD, Flow, Pocket and Poster a long song title shrinks to fit rather than being cut off.
 
-Car and Desk modes: double-press the Mode button, or tap Desk / Car under About in the settings. Car mode makes the title,
+Car and Desk modes: triple-press the button under the wheel, double-press Mode, or tap Desk / Car under About in the settings. Car mode makes the title,
 text and play buttons bigger, and keeps its own style, wheel, preset buttons, screen-off timer and night dimming, so
 switching back to Desk brings back exactly how Desk was. The phone settings page sets Desk's values.
 
@@ -407,7 +407,8 @@ play that again. The wheel still plays, pauses and skips.
 | Hold the wheel | Like or unlike the song |
 | Button under the wheel | Opens and closes settings |
 | Double-press the button under the wheel | Shows or hides the on-screen buttons |
-| Triple-press the button under the wheel | Turns the screen off; any button, turn or touch wakes it |
+| Triple-press the button under the wheel | Switches between Car and Desk mode |
+| Press the button under the wheel four times | Turns the screen off; any button, turn or touch wakes it |
 | Tap the play button | Play or pause |
 | Drag the progress bar | Seek |
 | Swipe across the screen | Next track, or previous if you swipe the other way |

@@ -53,7 +53,7 @@ export const GROUPS: { title: string; rows: Row[] }[] = [
       {
         key: 'car',
         label: 'Mode',
-        hint: 'Car: bigger text and buttons, with its own style, wheel, presets and screen. Double-press the Mode button to switch.',
+        hint: 'Car: bigger text and buttons, with its own style, wheel, presets and screen. Triple-press the button under the wheel, or double-press Mode, to switch.',
       },
       // the one most reached for, so it leads the list instead of sitting a few screens down
       {
