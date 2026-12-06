@@ -1,7 +1,7 @@
 {
   "$schema": "https://apps.bridgething.com/schemas/catalog/v1.json",
   "schema": "catalog.v1",
-  "updated_at": "2026-11-30T15:59:49.103Z",
+  "updated_at": "2026-12-06T13:19:51.601Z",
   "repo": {
     "name": "OusaMusic",
     "description": "Ousa Music player app",
@@ -900,6 +900,25 @@
       "homepage": "https://github.com/ousachea/Ousa-Music-Player-v1",
       "source": "https://github.com/ousachea/Ousa-Music-Player-v1",
       "versions": [
+        {
+          "version": "0.51.3",
+          "released_at": "2026-12-06T13:19:51.596Z",
+          "download": {
+            "url": "https://ousachea.github.io/Ousa-Music-Player-v1/r/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.3.zip",
+            "size": 1547997,
+            "sha256": "96d297c5da3387ec5b9a2dc6781231c917097037646fbb2dd800740c8510bbd3"
+          },
+          "settings": {
+            "url": "https://ousachea.github.io/Ousa-Music-Player-v1/s/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.3.html",
+            "size": 42901,
+            "sha256": "41037ac4f824be88a6e04c32fd18abf7a46cf30a9ad5ca535a01d5dd14f5cf3d"
+          },
+          "permissions": [
+            "net.proxy"
+          ],
+          "min_libbridgething_version": "0.12.1",
+          "changelog": "New Car and Desk modes. Car mode makes the title, text and play buttons bigger so you can read them at a glance, and it keeps its own style, wheel, preset buttons, screen-off timer and dimming apart from Desk's. Double-press the Mode button to switch, or pick it under Display in the settings.\n\nWhen the player crashes at start it keeps retrying, waiting longer each time, instead of stopping on \"Restarting the player…\" after three tries. The screen now shows the error underneath, and a tap reloads straight away."
+        },
         {
           "version": "0.51.2",
           "released_at": "2026-11-30T15:59:21.210Z",
