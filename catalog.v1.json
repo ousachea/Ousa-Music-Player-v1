@@ -1,7 +1,7 @@
 {
   "$schema": "https://apps.bridgething.com/schemas/catalog/v1.json",
   "schema": "catalog.v1",
-  "updated_at": "2026-12-06T13:19:51.601Z",
+  "updated_at": "2026-12-06T13:39:46.271Z",
   "repo": {
     "name": "OusaMusic",
     "description": "Ousa Music player app",
@@ -900,6 +900,25 @@
       "homepage": "https://github.com/ousachea/Ousa-Music-Player-v1",
       "source": "https://github.com/ousachea/Ousa-Music-Player-v1",
       "versions": [
+        {
+          "version": "0.51.4",
+          "released_at": "2026-12-06T13:39:46.268Z",
+          "download": {
+            "url": "https://ousachea.github.io/Ousa-Music-Player-v1/r/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.4.zip",
+            "size": 1548493,
+            "sha256": "1849bbd4514bf50e050b7efb36ece460aa5fca894f4a018da2f93df2011764e8"
+          },
+          "settings": {
+            "url": "https://ousachea.github.io/Ousa-Music-Player-v1/s/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.4.html",
+            "size": 42901,
+            "sha256": "41037ac4f824be88a6e04c32fd18abf7a46cf30a9ad5ca535a01d5dd14f5cf3d"
+          },
+          "permissions": [
+            "net.proxy"
+          ],
+          "min_libbridgething_version": "0.12.1",
+          "changelog": "A Desk / Car switch now sits under About in the settings, so changing mode is one tap away from any page. It replaces the Mode row under Display.\n\nIn Poster, the album line, the artist and the timer breathe together while a song plays: a slow swell with a soft glow, then back. They hold still when paused or with Animations off."
+        },
         {
           "version": "0.51.3",
           "released_at": "2026-12-06T13:19:51.596Z",
