@@ -1701,8 +1701,9 @@ function Panel({
   useEffect(() => {
     was.current = stylePage;
   }, [stylePage]);
-  const rows = (tab === 'Style' ? STYLE_ROWS : (GROUPS.find(g => g.title === tab)?.rows ?? [])).filter(r =>
-    shown(r, read),
+  // car or desk sits under the tabs here, so its row would only say it twice
+  const rows = (tab === 'Style' ? STYLE_ROWS : (GROUPS.find(g => g.title === tab)?.rows ?? [])).filter(
+    r => r.key !== 'car' && shown(r, read),
   );
   // a style with nothing to set has no page; the mode button can land on one while its page was the last thing open
   const hasRows = (theme: string) => STYLE_ROWS.some(r => shown(r, key => (key === 'theme' ? theme : read(key))));
@@ -1874,6 +1875,9 @@ function Panel({
             </button>
           );
         })}
+        <div className={upright ? 'shrink-0' : 'mt-2 px-1'}>
+          <Segments values={ENUMS.car.values} labels={ENUMS.car.labels} value={String(prefs.car)} tint={tint} ink={ink} onPick={v => setPref('car', v)} />
+        </div>
         {!upright && (
           <span className="mt-auto flex items-start gap-2 px-3 text-hint text-dim">
             <BackGlyph className="mt-0.5 h-3.5 w-3.5 shrink-0" />
