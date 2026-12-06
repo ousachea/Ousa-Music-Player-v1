@@ -1,8 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
+
+// car mode asks for titles this much bigger; the fit below still shrinks one that would not fit
+export const TitleScale = createContext(1);
 
 // a long title shrinks until all of it fits the lines a short one gets at full size, rather than losing its end.
 // the line height comes from the class, so each style keeps its own leading
-export function FitTitle({ text, max, lines, className }: { text: string; max: number; lines: number; className?: string }) {
+export function FitTitle({ text, max: base, lines, className }: { text: string; max: number; lines: number; className?: string }) {
+  const max = Math.round(base * useContext(TitleScale));
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(max);
 

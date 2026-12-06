@@ -114,6 +114,7 @@ const FIELD_LABELS: Record<string, Record<string, string>> = {
 };
 
 const HINTS: Record<string, string> = {
+  car: 'Bigger text and buttons for reading at a glance while driving. Car mode keeps its own style, wheel, preset buttons, screen-off and dimming, set on the Car Thing itself; the ones here are the desk mode\u2019s. Double-press the Mode button on the Car Thing to switch.',
   nightDim: 'Turns the screen down to a soft glow when the room goes dark, using the Car Thing\u2019s light sensor, and back to your brightness when the light returns.',
   presets: 'Saved favourites turn the four presets into shortcuts: hold one for a second to save the playlist or album playing now, press it to play that again. The wheel still plays, pauses and skips.',
   idleOff: 'Turns the screen off once the music has been paused this long. Any button, a turn of the wheel or a touch wakes it.',

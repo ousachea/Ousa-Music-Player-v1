@@ -50,6 +50,11 @@ export const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: 'Display',
     rows: [
+      {
+        key: 'car',
+        label: 'Mode',
+        hint: 'Car: bigger text and buttons, with its own style, wheel, presets and screen. Double-press the Mode button to switch.',
+      },
       // the one most reached for, so it leads the list instead of sitting a few screens down
       {
         key: 'transport',

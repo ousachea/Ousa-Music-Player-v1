@@ -57,6 +57,10 @@ record or disc. Anything you can tap to change a style's look, such as the recor
 slider, the tape-design key and the Polaroid's photo, lights up for a moment every so often so it gets found.
 In Cover, CD, Flow, Pocket and Poster a long song title shrinks to fit rather than being cut off.
 
+Car and Desk modes: double-press the Mode button, or set Mode under Display in the settings. Car mode makes the title,
+text and play buttons bigger, and keeps its own style, wheel, preset buttons, screen-off timer and night dimming, so
+switching back to Desk brings back exactly how Desk was. The phone settings page sets Desk's values.
+
 At power-on the player shows Starting… until it is up. If the Car Thing wasn't ready to serve it yet, it tries again on its
 own rather than leaving the screen black. If the player itself crashes, it shows Restarting the player… with the
 error underneath and keeps reloading, waiting longer each time; tap the screen to reload straight away.

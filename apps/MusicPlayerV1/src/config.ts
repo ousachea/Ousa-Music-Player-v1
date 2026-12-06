@@ -33,6 +33,7 @@ export const FRAMES = ['white', 'black', 'cream', 'album'] as const;
 
 export type Prefs = {
   theme: (typeof THEMES)[number];
+  car: boolean;
   rotate: 0 | 90 | 180 | 270;
   lyricsInfo: 'tl' | 'bl' | 'tr' | 'br';
   words: boolean;
@@ -80,7 +81,7 @@ export type Prefs = {
   clockFormat: 'auto' | 'h12' | 'h24';
 };
 
-const DEFAULTS: Prefs = { theme: 'widget', rotate: 0, lyricsInfo: 'tl', words: true, lyricSize: 100, coverEdge: false, coverPanel: false, coverVolume: true, tapeArt: true, tape: 'written', polaroidFrame: 'white', terminalColor: 'green', vinylTint: 'black', deckGlow: 'album', flowBg: 'album', pocketBody: 'silver', cdStyle: 'tray', cdDisc: 'colour', stereoMode: 'dark', vinylStyle: 'turntable', vinylFront: 'record', wheel: 'volume', presets: 'transport', idleOff: 0, nightDim: false, seekSeconds: 2, seek: 'auto', seekDot: 'auto', buttons: 'auto', accent: 'artwork', hdArt: true, pulse: false, pulseBpm: 0, backdrop: 100, blur: 60, drift: 100, transport: true, tip: true, motion: true, notes: true, remaining: true, clock: true, clockPos: 'left', clockSize: 150, clockSeconds: true, clockFormat: 'auto' };
+const DEFAULTS: Prefs = { theme: 'widget', car: false, rotate: 0, lyricsInfo: 'tl', words: true, lyricSize: 100, coverEdge: false, coverPanel: false, coverVolume: true, tapeArt: true, tape: 'written', polaroidFrame: 'white', terminalColor: 'green', vinylTint: 'black', deckGlow: 'album', flowBg: 'album', pocketBody: 'silver', cdStyle: 'tray', cdDisc: 'colour', stereoMode: 'dark', vinylStyle: 'turntable', vinylFront: 'record', wheel: 'volume', presets: 'transport', idleOff: 0, nightDim: false, seekSeconds: 2, seek: 'auto', seekDot: 'auto', buttons: 'auto', accent: 'artwork', hdArt: true, pulse: false, pulseBpm: 0, backdrop: 100, blur: 60, drift: 100, transport: true, tip: true, motion: true, notes: true, remaining: true, clock: true, clockPos: 'left', clockSize: 150, clockSeconds: true, clockFormat: 'auto' };
 
 // zero means auto, which is only ever this tempo: the app has no way to know the song's own
 export const AUTO_PULSE_BPM = 90;
@@ -214,6 +215,7 @@ export function apply(prefs: Prefs, key: string, value: string | null): Prefs {
     case 'pulse':
     case 'remaining':
     case 'nightDim':
+    case 'car':
       return { ...prefs, [key]: value !== 'false' };
     default:
       return prefs;
@@ -221,6 +223,10 @@ export function apply(prefs: Prefs, key: string, value: string | null): Prefs {
 }
 
 export const PREF_KEYS = Object.keys(DEFAULTS) as (keyof Prefs)[];
+
+// car and desk each keep their own of these; car's are stored under car.<key> and start out as desk's
+export const CAR_KEYS: (keyof Prefs)[] = ['theme', 'wheel', 'presets', 'idleOff', 'nightDim'];
+const scoped = (prefs: Prefs, key: keyof Prefs) => (prefs.car && CAR_KEYS.includes(key) ? `car.${key}` : key);
 
 // the device can only read config, so anything changed on the device is written as a doc override
 const DOC_PREFIX = 'pref.';
@@ -232,11 +238,18 @@ export function usePrefs(client: BridgethingClient): {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS);
   const config = useRef<Record<string, string>>({});
   const overrides = useRef<Record<string, string>>({});
+  const current = useRef<Prefs>(DEFAULTS);
 
   const recompute = useCallback(() => {
     let next = PREF_KEYS.reduce((p, k) => ({ ...p, [k]: DEFAULTS[k] }), {} as Prefs);
     for (const [k, v] of Object.entries(config.current)) next = apply(next, k, v);
     for (const [k, v] of Object.entries(overrides.current)) next = apply(next, k, v);
+    if (next.car)
+      for (const k of CAR_KEYS) {
+        const v = overrides.current[`car.${k}`] ?? config.current[`car.${k}`];
+        if (v !== undefined) next = apply(next, k, v);
+      }
+    current.current = next;
     setPrefs(next);
   }, []);
 
@@ -296,9 +309,10 @@ export function usePrefs(client: BridgethingClient): {
 
   const setPref = useCallback(
     (key: keyof Prefs, value: string) => {
-      overrides.current[key] = value;
+      const stored = scoped(current.current, key);
+      overrides.current[stored] = value;
       recompute();
-      client.doc.set({ key: DOC_PREFIX + key, value });
+      client.doc.set({ key: DOC_PREFIX + stored, value });
     },
     [client, recompute],
   );

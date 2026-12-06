@@ -440,6 +440,14 @@
     overflow: hidden;
     overscroll-behavior: none;
   }
+
+  /* car mode, read at arm's length: rem sizes grow, and the transport icons grow past their buttons' own padding */
+  html[data-car] {
+    font-size: 19px;
+  }
+  html[data-car] :is(button[aria-label='previous'], button[aria-label='play'], button[aria-label='pause'], button[aria-label='next']) svg {
+    scale: 1.35;
+  }
 }
 
 /* notes rise like a bubble machine: one loop carries the whole life of a note, so a note is a

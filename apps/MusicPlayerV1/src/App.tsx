@@ -56,7 +56,7 @@ import { useClock, type ClockParts } from './clock';
 import { AUTO_PULSE_BPM, BUTTONS, IDLE_OFF, LYRIC_SIZE_MAX, LYRIC_SIZE_MIN, PULSE_BPM_MAX, PULSE_BPM_MIN, FRAMES, STYLE_GROUPS, THEMES, usePrefs, type Prefs, type Seek as SeekKind } from './config';
 import { useUpdateCheck, type UpdateState } from './update';
 import { daemonUrl } from './daemon';
-import { FitTitle } from './fit-title';
+import { FitTitle, TitleScale } from './fit-title';
 import { Cells, Dots, Glow, Hand, Pill, Pulse, Ruler, Stripes } from './seekbars';
 import { BACKDROP, GROUPS, STYLE_ROWS, shown, type Row } from './settings-layout';
 
@@ -137,6 +137,8 @@ export default function App() {
   const [stylePage, setStylePage] = useState(false);
   const backPress = useRef<ReturnType<typeof setTimeout> | null>(null);
   const backCount = useRef(0);
+  const modePress = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const modeCount = useRef(0);
   // the device has no true off, so the backlight goes to its floor under a black cover and comes back as it was
   const [dark, setDark] = useState(false);
   const wakeTo = useRef<{ mode: 'auto' | 'manual'; level: number } | null>(null);
@@ -161,6 +163,10 @@ export default function App() {
     else client.hardware.displaySetLevel({ level: was?.level || 1 }).catch(() => {});
   }, [client]);
   useNightDim(client, prefs.nightDim, dark);
+  // car mode reads from further away: index.css grows everything sized in rem and the transport icons under this
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-car', prefs.car);
+  }, [prefs.car]);
   // the input that wakes the screen is spent on waking it, so a press in the dark never skips a song
   useEffect(() => {
     if (!dark) return;
@@ -631,8 +637,22 @@ export default function App() {
       holdKey.current = null;
       if (held.done) return;
       if (e.key === ' ' || e.key === 'Enter') return press();
-      if (e.key === 'm' || e.key === 'M' || e.key === '5')
-        return setPref('theme', THEMES[(THEMES.indexOf(prefs.theme) + 1) % THEMES.length]);
+      if (e.key === 'm' || e.key === 'M' || e.key === '5') {
+        // a double press trades car and desk, so a single press waits out the window before it moves the style
+        modeCount.current += 1;
+        if (modePress.current) clearTimeout(modePress.current);
+        modePress.current = setTimeout(() => {
+          const count = modeCount.current;
+          modeCount.current = 0;
+          modePress.current = null;
+          if (count === 1) setPref('theme', THEMES[(THEMES.indexOf(prefs.theme) + 1) % THEMES.length]);
+          else if (count === 2) {
+            setPref('car', prefs.car ? 'false' : 'true');
+            flash(prefs.car ? 'Desk mode' : 'Car mode');
+          }
+        }, DOUBLE_PRESS_MS);
+        return;
+      }
       const slot = presetSlots.slots[e.key];
       if (slot) playRow(slot.uri, slot.name);
       else flash(`Hold ${e.key} to save what is playing`);
@@ -778,6 +798,7 @@ export default function App() {
   return (
     <Stage rotate={prefs.rotate} dark={dark}>
     <ButtonLook.Provider value={prefs.buttons}>
+     <TitleScale.Provider value={prefs.car ? 1.3 : 1}>
     <div className="relative h-full w-full overflow-hidden bg-screen" data-motion={prefs.motion ? undefined : 'off'}>
       {/* outside the keyed wrapper: inside it, every track change tore the blurred art down and
           built it again, which showed as a flash while the new one decoded */}
@@ -1358,6 +1379,7 @@ export default function App() {
       )}
       <Toast toast={toast} />
     </div>
+     </TitleScale.Provider>
     </ButtonLook.Provider>
     </Stage>
   );
@@ -1582,6 +1604,7 @@ function alongBar(e: PointerEvent<HTMLDivElement>, rotate: Prefs['rotate']) {
 }
 
 const ENUMS: Record<string, { values: string[]; labels: string[] }> = {
+  car: { values: ['false', 'true'], labels: ['Desk', 'Car'] },
   theme: {
     values: [...THEMES],
     labels: ['Cover', 'Poster', 'Ambient', 'Mosaic', 'Flow', 'Polaroid', 'Vinyl', 'CD', 'Cassette', 'Film strip', 'Stereo', 'Tuner', 'Dial', 'Jukebox', 'Pocket', 'Handheld', 'Pixel', 'Dashboard', 'Speedometer', 'Night', 'Lyrics', 'Typewriter', 'Sheet music', 'Terminal', 'Oscilloscope', 'Split-flap', 'Departures', 'Neon', 'Vaporwave', 'Receipt', 'Ticket', 'Stamp', 'Magazine', 'Comic'],

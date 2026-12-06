@@ -2,6 +2,8 @@
 
 ## 0.51.3
 
+New Car and Desk modes. Car mode makes the title, text and play buttons bigger so you can read them at a glance, and it keeps its own style, wheel, preset buttons, screen-off timer and dimming apart from Desk's. Double-press the Mode button to switch, or pick it under Display in the settings.
+
 When the player crashes at start it keeps retrying, waiting longer each time, instead of stopping on "Restarting the player…" after three tries. The screen now shows the error underneath, and a tap reloads straight away.
 
 ## 0.51.2
