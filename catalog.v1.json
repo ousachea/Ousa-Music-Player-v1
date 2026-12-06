@@ -1,7 +1,7 @@
 {
   "$schema": "https://apps.bridgething.com/schemas/catalog/v1.json",
   "schema": "catalog.v1",
-  "updated_at": "2026-12-06T13:39:46.271Z",
+  "updated_at": "2026-12-06T13:52:42.858Z",
   "repo": {
     "name": "OusaMusic",
     "description": "Ousa Music player app",
@@ -900,6 +900,25 @@
       "homepage": "https://github.com/ousachea/Ousa-Music-Player-v1",
       "source": "https://github.com/ousachea/Ousa-Music-Player-v1",
       "versions": [
+        {
+          "version": "0.51.5",
+          "released_at": "2026-12-06T13:52:42.855Z",
+          "download": {
+            "url": "https://ousachea.github.io/Ousa-Music-Player-v1/r/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.5.zip",
+            "size": 1548621,
+            "sha256": "b269fc7756c9da4a0e583b827df22b772d53c08165fa7945162edd100bbefc16"
+          },
+          "settings": {
+            "url": "https://ousachea.github.io/Ousa-Music-Player-v1/s/01a07715-9963-72b3-9c4e-edcc6f6ebb6f/0.51.5.html",
+            "size": 42970,
+            "sha256": "6f0bb777d0877a009ce4043e87a4882bc63e8ada31a72ee35ef5a231722cc4d1"
+          },
+          "permissions": [
+            "net.proxy"
+          ],
+          "min_libbridgething_version": "0.12.1",
+          "changelog": "Triple-press the button under the wheel to switch between Car and Desk mode. Turning the screen off moves to four presses. Double-pressing Mode still switches too."
+        },
         {
           "version": "0.51.4",
           "released_at": "2026-12-06T13:39:46.268Z",
