@@ -1,5 +1,9 @@
 # O-Music Player
 
+## 0.51.3
+
+When the player crashes at start it keeps retrying, waiting longer each time, instead of stopping on "Restarting the player…" after three tries. The screen now shows the error underneath, and a tap reloads straight away.
+
 ## 0.51.2
 
 The queue and the library slide back the way they came when they close, and the short messages at the top fade away instead of vanishing. The library now drops in from the top edge you pull it from.
