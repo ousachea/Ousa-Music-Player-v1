@@ -4,6 +4,8 @@
 
 A Desk / Car switch now sits under About in the settings, so changing mode is one tap away from any page. It replaces the Mode row under Display.
 
+In Poster, the album line, the artist and the timer breathe together while a song plays: a slow swell with a soft glow, then back. They hold still when paused or with Animations off.
+
 ## 0.51.3
 
 New Car and Desk modes. Car mode makes the title, text and play buttons bigger so you can read them at a glance, and it keeps its own style, wheel, preset buttons, screen-off timer and dimming apart from Desk's. Double-press the Mode button to switch, or pick it under Display in the settings.

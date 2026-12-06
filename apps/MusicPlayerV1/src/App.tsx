@@ -3140,6 +3140,10 @@ function Poster({
   // soft is the lighter, less saturated variant; over an arbitrary cover it holds up where the full fill would not
   const tint = accent?.soft ?? '#f2f4f6';
   const tint2 = accent?.soft2 ?? '#f2f4f6';
+  // the lines breathe together from their left edge, on their own layer so the glyphs do not shimmer as they
+  // scale, and hold still while paused
+  const breathe = motion ? 'origin-left animate-breathe will-change-[scale]' : '';
+  const breathing = { animationPlayState: playing ? 'running' : 'paused' } as const;
   return (
     <div className="absolute inset-0 overflow-hidden">
       {artUrl ? (
@@ -3179,7 +3183,9 @@ function Poster({
       {/* the 52% is there to clear the play button; with it gone the track gets the whole width,
           inset the same on both sides */}
       <div className={`absolute top-1/2 -translate-y-1/2 ${showTransport ? 'left-8 w-[52%]' : 'inset-x-8'}`}>
-        <div className="mb-2 truncate font-mono text-eyebrow tracking-[0.22em] text-off-white/65 uppercase">
+        <div
+          className={`mb-2 truncate font-mono text-eyebrow tracking-[0.22em] text-off-white/65 uppercase ${breathe}`}
+          style={breathing}>
           {context}
         </div>
         <FitTitle
@@ -3188,11 +3194,11 @@ function Poster({
           lines={3}
           className="font-display leading-[1.15] font-semibold tracking-display text-off-white"
         />
-        <div className="mt-1 flex min-w-0 items-center gap-2">
+        <div className={`mt-1 flex min-w-0 items-center gap-2 ${breathe}`} style={breathing}>
           {explicit && <Explicit />}
           <Roll text={artist} wrap lines={2} className="min-w-0 text-title text-off-white/70" />
         </div>
-        <div className="mt-2.5 font-mono text-hint tabular-nums text-off-white/60">
+        <div className={`mt-2.5 font-mono text-hint tabular-nums text-off-white/60 ${breathe}`} style={breathing}>
           {clock(elapsed)} / {duration ? clock(duration) : '--:--'}
         </div>
       </div>

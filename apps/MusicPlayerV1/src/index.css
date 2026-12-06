@@ -107,6 +107,16 @@
   }
   --animate-sheen: sheen 2.4s ease-in-out infinite;
   --animate-halo: halo 2.4s ease-out infinite;
+  /* a slow inhale and exhale: a small swell with a soft glow at its height, so it reads as breathing rather than a
+     glitch; it rests at its normal look, which is where a paused song holds it */
+  --animate-breathe: breathe 6s ease-in-out infinite;
+
+  @keyframes breathe {
+    50% {
+      scale: 1.04;
+      text-shadow: 0 0 14px rgb(255 255 255 / 0.35);
+    }
+  }
 
   @keyframes pop {
     from {

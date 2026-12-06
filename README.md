@@ -55,6 +55,8 @@ Floating notes**). Switch styles with **Mode** or in the settings; a small tag a
 the current one. Track changes cross-fade the blurred background, and Vinyl and CD swap in a new
 record or disc. Anything you can tap to change a style's look, such as the record's label, the CD's hub and
 slider, the tape-design key and the Polaroid's photo, lights up for a moment every so often so it gets found.
+In Poster the album line, artist and timer slowly breathe together while a song plays: a small swell with a soft glow.
+
 In Cover, CD, Flow, Pocket and Poster a long song title shrinks to fit rather than being cut off.
 
 Car and Desk modes: double-press the Mode button, or tap Desk / Car under About in the settings. Car mode makes the title,
